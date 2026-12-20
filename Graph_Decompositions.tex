@@ -1,0 +1,1042 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Graph Decompositions with Per-Cluster Boundary Guarantees and Optimal Strong Diameter},pdfauthor={Bodhayan Roy},pdfsubject={Graph decomposition and fine-grained complexity},pdfkeywords={graph decomposition, strong diameter, vertex boundary, fine-grained complexity, OMv}}
+\usepackage{enumitem,array}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\twO}{\widetilde O}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Bplus}{B^+}
+\newcommand{\Bminus}{B^-}
+\title{Graph Decompositions with Per-Cluster Boundary Guarantees and Optimal Strong Diameter}
+\author{Bodhayan Roy\\\small\href{mailto:bodhayan.roy@gmail.com}{\texttt{bodhayan.roy@gmail.com}}}
+\date{20 December 2026}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,backgrounds,fit}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,hypcap=false,skip=6pt}
+\definecolor{ink}{HTML}{15364A}
+\definecolor{sea}{HTML}{086B69}
+\definecolor{rust}{HTML}{9A421B}
+\definecolor{mist}{HTML}{EAF3F5}
+\tikzset{claim/.style={draw=ink!58,fill=mist,rounded corners=1.5pt,minimum height=6.8mm,inner sep=2.5pt,align=center,font=\sffamily\small,text=ink},
+major/.style={claim,draw=sea,fill=sea!10,very thick,text=sea!85!black},
+use/.style={-{Stealth[length=1.8mm,width=1.55mm]},draw=ink!90,line width=.57pt,rounded corners=1.5pt},
+sect/.style={anchor=west,font=\small\sffamily\bfseries,text=ink,inner sep=0pt},
+pt/.style={circle,inner sep=1.6pt,fill=white,draw=ink,thick},
+highlight/.style={pt,fill=sea!22,draw=sea},key/.style={font=\small\sffamily,align=center,text=ink}}
+\newcommand{\paperunit}[2]{\textbf{\ref{#1}}\, #2}
+\newcommand{\fghead}[2]{\node[sect] at (0,#1) {#2};}
+\setlength{\emergencystretch}{1.6em}
+\setlength{\textfloatsep}{13pt plus 3pt minus 3pt}
+\setlength{\intextsep}{11pt plus 3pt minus 2pt}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.09}
+\raggedbottom
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Saha, Xu and Ye ask whether every undirected unweighted graph admits an efficient partition into clusters of logarithmic diameter, each with a neighborhood proportional to its size. We answer this question using an exponential penalty on the heights of additively weighted Voronoi centers. For $0<\eps\le1$ one partition has strong diameter at most $(64/\eps)\log(1+\eps|C|)$ in each cluster $C$. At every radius $r\ge0$, at most $((1+\eps)^r-1)|C|$ vertices lie within distance $r$ of the opposite side of the cut of $C$, counting both sides together. Subcubic trees give the matching worst-case diameter order even for the exterior radius-one condition alone.
+
+For fixed rational $\eps$ and fixed $\delta>0$, a deterministic algorithm achieves the two-sided radius-one bound with logarithmic strong diameter in $\twO_{\eps,\delta}(m+n^{1+\delta})$ time, or squared logarithmic diameter in $\twO_\eps(m+n)$ time. Applying the reduction of Saha, Xu and Ye gives a deterministic multiple-source shortest-path algorithm with polylogarithmic overhead over rectangular Boolean matrix multiplication under a scaling hypothesis on the multiplication time. We also give a deterministic construction for all radii and study how difficult it is to maintain the distinct boundary vertices of a changing cluster.
+\end{abstract}
+\noindent\textbf{Keywords}\quad graph decomposition, vertex boundary, strong diameter, fine-grained complexity, online matrix-vector multiplication, sketching.
+
+\section{Introduction}
+Let $G=(V,E)$ be a simple undirected graph with $n$ vertices and $m$ edges. Write $N[C]$ for a set $C$ together with its neighbors. Suppose a computation processes one cluster at a time and pays for all vertices in its closed neighborhood. An upper bound on $\sum_C|N[C]|$ controls the total cost. It can conceal a single very expensive cluster. For example, partition a star into the singleton center and all singleton leaves. The sum is $3n-2$, yet the center pays $n$ for a cluster of size one.
+
+Saha, Xu and Ye~\cite[Section~1.5, item~2]{SXY} ask for a partition satisfying $|N[C]|=O(|C|)$ and diameter $O(\log n)$ for \emph{each} cluster, and ask how efficiently it can be found. They use aggregate neighborhood bounds in multiple-source shortest paths. We answer the existence question affirmatively. For instance, taking $\eps=1$ in Theorem~\ref{th:exist} gives
+\[
+   |N[C]|\le 2|C|,\qquad \diam(G[C])\le 64\log(1+|C|).
+\]
+Theorem~\ref{th:quot} gives the same neighborhood guarantee with logarithmic strong diameter in deterministic $\twO_\delta(m+n^{1+\delta})$ time. Its diameter constant depends on $\delta$.
+
+
+\clearpage
+\paragraph{Algorithmic consequences.}
+Saha, Xu and Ye~\cite[Section~1.5, items 2--4]{SXY} also ask for polylogarithmic parameters, faster construction on sparse graphs, and derandomization. Their Definition~4.1 bounds the ambient diameter and the \emph{sum} of the closed-neighborhood sizes. With $\eps=1$ and $\rho=2$, Theorem~\ref{th:quot} gives strong diameter $O(\log^2(n+1))$ and total size at most $2n$ in deterministic $\twO(n+m)$ time. This answers the sparse-time question with polylogarithmic parameters, including the cost of reading isolated vertices. Achieving $\twO(n+m)$ time and $O(\log n)$ diameter together remains open for the per-cluster guarantee on general graphs.
+
+\paragraph{Related work.}
+Sparse partitions and neighborhood covers have a long history~\cite{AP}. Miller, Peng and Xu~\cite{MPX} use random shifts and shortest-path closure. Tung and Ueltzen~\cite[Theorem~1.1]{TU} give connected parts of radius at most $r$ and total closed-neighborhood size at most $2(3n)^{2/r}n$, in particular $4n$ for a logarithmic radius. Their bound varies the radius while controlling a sum. Our guarantee applies separately to every cell, simultaneously at all distances. Chang and Dolatabadi~\cite{CD} control fractions of relevant neighbors in distributed clustering. Two cliques joined by a perfect matching can each retain nearly all neighbors of every vertex while every vertex belongs to its internal boundary. Dorkofikis and Probst Gutenberg~\cite{DPG} control pair separation probabilities and recourse under partial updates. Here the graph is static and the per-cell bounds are deterministic.
+\paragraph{Notation.} We use natural logarithms unless indicated. We assume $n\ge1$ and unit edge lengths except where stated. Isolated vertices form singleton cells. Write $d(x,A)=\min_{y\in A}d_G(x,y)$, with distance to an empty set or another component equal to infinity. For a cluster $C$ and a finite real $r\ge0$, define
+\[
+ B_r^+(C)=\{x\notin C:d(x,C)\le r\},\qquad
+ B_r^-(C)=\{x\in C:d(x,V\setminus C)\le r\}.
+\]
+Write $b_r(C)=|B_r^+(C)|$, $i_r(C)=|B_r^-(C)|$, and $f(C)=b_1(C)+i_1(C)$. Strong diameter is $\diam(G[C])$, measured within the induced graph. For a vertex mass $w$, use $w(A)=\sum_{x\in A}w(x)$ and weighted versions of these counts. All output partitions consist of nonempty connected cells. We use $N(x)$ for the open neighborhood of a single vertex and $N[x]$ for the closed one. We work componentwise when convenient. A cell is proper if it has an edge to its complement. The notation $\twO$ suppresses polylogarithmic factors in the input size. Fixed parameters are indicated by subscripts. Almost-linear time $N^{1+o(1)}$ is distinguished from $\twO(N)$.
+
+\paragraph{Main results.} Construction times below are deterministic for fixed rational $\eps$. Write $T$ for the Boolean product bound in Corollary~\ref{cor:mssp}.
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.315\linewidth}>{\raggedright\arraybackslash}p{.278\linewidth}>{\raggedright\arraybackslash}p{.335\linewidth}@{}}
+\toprule
+Result & Guarantee or model & Diameter, time or space \\ \midrule
+Theorem~\ref{th:exist} (existence) & All radii, both sides & $64\eps^{-1}\log(1+\eps|C|)$ \\
+Theorem~\ref{th:lower} (lower bound) & External radius one & $\Omega(\eps^{-1}\log(1+\eps n))$ \\
+Theorem~\ref{th:quot} (lifting) & Both sides, radius one & $O_{\eps,\delta}(\log n)$, $\twO_{\eps,\delta}(m+n^{1+\delta})$ \\
+Corollary~\ref{cor:mssp} (application) & $k$ sources, unit edges & $\twO(n^2+T(k,n,n))$ \\
+Theorem~\ref{th:algo} (all radii) & Both sides, all radii & $O_\eps(\log |C|+1)$, $\twO_\eps(n^2+\min\{nm,M(n)\})$ \\
+Theorems~\ref{th:tw}, \ref{th:cw} & Both sides, all radii & Near-linear for fixed supplied width \\
+Theorem~\ref{th:contraction-lower} & Quotient density vs. diameter & Matching uniform order \\
+Theorems~\ref{th:omv}, \ref{th:decision} & Exact dynamic interfaces & Conditional OMv barriers \\
+Theorem~\ref{th:capped} & Capped boundary reports & $\twO(1+K^2)$ query \\
+Theorems~\ref{th:external-sketch}, \ref{th:balanced-sketch} & Simultaneous thresholds & $\Omega(n^2)$ bits \\
+Theorem~\ref{th:forest-execution} & Radius one, both sides & $\twO_\eps(n+m+\Lambda)$ time \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage
+
+\subsection*{Proof dependencies}
+Sections 2 and 3 prove the simultaneous bound and its optimality. Sections 4--6 construct the partitions and apply them to shortest paths. Section~\ref{sec:omv} studies dynamic boundary queries, which may encode online Boolean matrix-vector multiplication (OMv) if arbitrary updates are allowed. Section~\ref{sec:forest-compiler} charges only the changes made by its own algorithm. Section~\ref{sec:cuts} starts with given seeds or cores. Figure~\ref{fig:proofmap} identifies the main dependencies.
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=-1cm]
+\fghead{0}{Existence, perturbations and the matching worst case}
+\node[claim] (lemstationary) at (1.54,0.81) {\paperunit{lem:stationary}{Winners}};
+\node[claim] (lemsmall) at (5.24,0.81) {\paperunit{lem:small}{Cell size}};
+\node[claim] (lemmargin) at (9.2,0.81) {\paperunit{lem:margin}{Near ties}};
+\node[major] (thexist) at (13.23,0.81) {\paperunit{th:exist}{All radii}};
+\draw[use] (lemstationary) -- (lemsmall);
+\draw[use] (lemsmall) -- (lemmargin);
+\draw[use] (lemmargin) -- (thexist);
+\draw[use] (lemstationary.south) -- ++(0,.59) -| (lemmargin.south);
+\draw[use] (lemstationary.south west) -- ++(0,.84) -| (thexist.south east);
+\node[claim] (thweighted) at (13.23,2.56) {\paperunit{th:weighted}{Masses}};
+\node[claim] (propstability) at (9.2,2.56) {\paperunit{prop:stability}{Stability}};
+\node[claim] (corround) at (5.24,2.56) {\paperunit{cor:round}{Rounding}};
+\draw[use] (thexist) -- (thweighted);
+\draw[use] (thweighted) -- (propstability);
+\draw[use] (propstability) -- (corround);
+\draw[use] (thweighted.south) -- ++(0,.61) -| (corround.south);
+\node[major] (thlower) at (1.54,2.56) {\paperunit{th:lower}{Tree bound}};
+\draw[ink!23] (0,3.56) -- (14.8,3.56);
+\fghead{3.99}{Radius one and the cost of contraction}
+\node[claim] (lemmovelocal) at (1.67,4.75) {\paperunit{lem:movelocal}{Progress}};
+\node[claim] (lemterminal-local) at (1.67,5.79) {\paperunit{lem:terminal-local}{Stopping}};
+\node[claim] (thlocal) at (5.28,5.26) {\paperunit{th:local}{Density}};
+\node[major] (thquot) at (9.18,4.75) {\paperunit{th:quot}{Lifting}};
+\node[claim] (cordegree) at (9.18,5.79) {\paperunit{cor:degree}{Arboricity}};
+\node[major] (cormssp) at (13.05,5.79) {\paperunit{cor:mssp}{Shortest paths}};
+\draw[use] (thquot.south east) -- (cormssp.north west);
+\node[claim] (thcontraction-lower) at (13.05,4.75) {\paperunit{th:contraction-lower}{Optimality}};
+\draw[use] (lemmovelocal) -- (thlocal);
+\draw[use] (lemterminal-local) -- (thlocal);
+\draw[use] (thlocal) -- (thquot);
+\draw[use] (thlocal) -- (cordegree);
+\draw[use] (thquot) -- (thcontraction-lower);
+\draw[ink!23] (0,6.550000000000001) -- (14.8,6.550000000000001);
+\fghead{6.98}{Exact scores and algorithms on compact graph descriptions}
+\node[claim] (lemvariation) at (6.2,8.95) {\paperunit{lem:variation}{Variation}};
+\node[claim] (lemmultiscale-terminal) at (1.78,7.85) {\paperunit{lem:multiscale-terminal}{Stopping}};
+\node[major] (thalgo) at (6.2,7.85) {\paperunit{th:algo}{Profiles}};
+\node[claim] (corlocalballs) at (10.74,7.85) {\paperunit{cor:localballs}{Local balls}};
+\node[claim] (lemlocalobjective) at (1.78,8.95) {\paperunit{lem:localobjective}{Objective}};
+\node[claim] (thtw) at (5.95,9.97) {\paperunit{th:tw}{Treewidth}};
+\node[claim] (thcw) at (10.74,9.97) {\paperunit{th:cw}{Clique-width}};
+\draw[use] (lemvariation) -- (thalgo);
+\draw[use] (lemmultiscale-terminal) -- (thalgo);
+\draw[use] (thalgo) -- (corlocalballs);
+\draw[use] (lemvariation) -- (corlocalballs);
+\draw[use] (lemmultiscale-terminal) -- (lemlocalobjective);
+\draw[use] (lemvariation) -- (lemlocalobjective);
+\draw[use] (lemlocalobjective.south) |- (thtw.west);
+\draw[use] (lemlocalobjective.south east) -- ++(0,.26) -| (thcw.north);
+\draw[ink!23] (0,10.69) -- (14.8,10.69);
+\fghead{11.12}{Dynamic and simultaneous queries}
+\node[major] (thomv) at (1.67,11.9) {\paperunit{th:omv}{Reporting}};
+\node[claim] (corsampling) at (5.33,11.9) {\paperunit{cor:sampling}{Sampling}};
+\draw[use] (thomv) -- (corsampling);
+\node[major] (thdecision) at (9.17,11.9) {\paperunit{th:decision}{Decision}};
+\node[claim] (thcapped) at (13.05,11.9) {\paperunit{th:capped}{Capped reports}};
+\node[claim] (propcapped-space) at (1.67,12.88) {\paperunit{prop:capped-space}{Storage}};
+\node[claim] (thexternal-sketch) at (5.33,12.88) {\paperunit{th:external-sketch}{One side}};
+\node[claim] (propshort) at (12.68,-.10) {\paperunit{prop:short}{Basic bound}};
+\node[claim] (thbalanced-sketch) at (9.17,12.88) {\paperunit{th:balanced-sketch}{Both sides}};
+\draw[ink!23] (0,13.61) -- (14.8,13.61);
+\fghead{14.04}{Alternative constructions and limits of local repair}
+\node[claim] (thforest-execution) at (1.87,14.91) {\paperunit{th:forest-execution}{Forest updates}};
+\node[claim] (thclosure) at (5.82,14.91) {\paperunit{th:closure}{Seeded cuts}};
+\node[claim] (thcompletion) at (9.5,14.91) {\paperunit{th:completion}{Completion}};
+\node[claim] (propmerger) at (13.05,14.91) {\paperunit{prop:merger}{Mergers}};
+\end{tikzpicture}
+\captionof{figure}{Arrows point from inputs to results using them, including reuse of a construction. The elementary proof and the tree lower bound stand alone. The two sketch bounds share a neighborhood-profile input. The forest algorithm and the capped reporter share an external cutset primitive.}\label{fig:proofmap}
+\end{minipage}
+\end{center}
+\clearpage
+
+\subsection{A short proof for the original question}
+\paragraph{Why control each cluster?}
+Growing a breadth-first ball until the next layer at most doubles its size produces one suitable cluster. Removing it can make the next search underestimate the boundary. For instance, add a vertex adjacent to all but one vertex of a large clique. Starting at the exceptional clique vertex can leave the added vertex alone, adjacent to almost the entire first cluster. Our construction chooses all clusters through one system of scores. The elementary argument in Proposition~\ref{prop:short} uses only two changes of one score parameter. Work in one connected component at a time.
+\begin{proposition}\label{prop:short}
+There is a partition into connected clusters with $|N[C]|\le 2|C|$ and strong diameter at most $2+2\log_{33/32}|C|$ for every $C$.
+\end{proposition}
+\begin{proof}
+Assign each vertex $v$ a nonnegative integer height $h_v$. A vertex $x$ chooses the center $v$ maximizing $h_v-d(v,x)$, with ties resolved by a fixed total ordering. Write $S(x)$ for the winning score and $C_v$ for the vertices choosing $v$. Discard empty cells.
+
+Every shortest path from $x\in C_v$ to $v$ stays in $C_v$. At the next step towards $v$, its score increases by one and each competitor gains at most one, so a strict advantage or a tie won by priority persists. Moreover $S(x)\ge h_x\ge0$, whence $d(v,x)\le h_v$ and $\diam(G[C_v])\le 2h_v$.
+
+Set $q=33/32$ and $c(h)=\sum_{j=0}^{h-1}q^j$. Maximize
+\[
+       \Phi=\sum_x S(x)-\sum_v c(h_v).
+\]
+A maximum exists since $\Phi\le nH-c(H)$ for $H=\max_v h_v$ and the bound tends to $-\infty$ as $H$ grows. Fix a nonempty cell of size $s$ and center height $h$.
+
+\emph{Lower the height by one.} If $h\ge1$, each vertex in the cell loses at most one unit of score, and the other vertices keep their winners. The saving $q^{h-1}$ cannot exceed the loss. Thus $q^{h-1}\le s$, also true when $h=0$. This proves the diameter bound.
+
+\emph{Raise the height by four from the maximizing assignment.} At an exterior neighbor $y$ of the cell, choose an adjacent $x\in C_v$. The score of $v$ there satisfies
+\[
+ h-d(v,y)\ge S(x)-1\ge S(y)-2,
+\]
+because the maximum of the distance scores changes by at most one along an edge. Every such $y$ gains at least two and every vertex in the cell gains four. If $b$ counts distinct exterior neighbors, maximality forces
+\[
+ 4s+2b\le c(h+4)-c(h)\le4q^{h+3}\le4q^4s<6s.
+\]
+In particular $b\le s$. These comparisons apply to every cell at the same maximizer.
+\end{proof}
+\paragraph{An elementary algorithm.}
+Start at zero. If a nonempty cell has $h\ge1$ and $q^{h-1}>s$, lower its center by one. Otherwise, if some cell has $b>s$, raise its center by four. Stop if neither rule applies. Each decrease strictly improves $\Phi$. Every raise gains at least $(6-4q^4)s>1$ because no decrease applies. Since $\Phi\ge0$ implies $c(H)\le nH$, we have $H=O(\log(n+1))$ throughout. Thus $\Phi\le nH$ bounds the number of raises by $O(n\log(n+1))$. Even an arbitrarily small gain on a decrease is enough, since total downward steps cannot exceed four times the number of raises. At termination both required bounds hold. Rebuilding the cells by multisource shortest paths with initial distances $H-h_v$ and counting distinct neighbors by marking gives deterministic $\twO(n(n+m))$ time. The powers of $q$ have $O(\log(n+1))$ bits. Section~\ref{sec:local} gives a faster algorithm for a stronger guarantee.
+\clearpage
+\section{An optimal-scale structural theorem}
+A boundary vertex has a rival center with a nearly equal score. We first prove that optimal scores have unique winners, then exclude small proper cells. The remaining estimate controls the number of near ties by perturbing one height in both directions.
+\begin{theorem}\label{th:exist}
+For every finite undirected unit-edge graph and $0<\eps\le1$, there is a partition such that for every cell $C$ and every real $r\ge0$ simultaneously,
+\begin{align}
+ b_r(C)+i_r(C)&\le ((1+\eps)^r-1)|C|,\label{eq:allr}\\
+ \diam(G[C])&\le \frac{64}{\eps}\log(1+\eps|C|).\label{eq:diam}
+\end{align}
+\end{theorem}
+
+\paragraph{Height potential.} Work in a connected component. Put $\tau=\log(1+\eps)$ and $\lambda=\tau/16$. Choose heights $h_v\ge0$ and set
+\begin{align*}
+ s_v(x)&=h_v-d(v,x), & S(x)&=\max_v s_v(x),\\
+ c(h)&=\frac1\tau\left(\frac{e^{\lambda h}-1}{\lambda}-h\right), &
+ \Phi(h)&=\sum_x S(x)-\sum_v c(h_v).
+\end{align*}
+Each score cone and $S$ are 1-Lipschitz. A global maximum exists. Indeed, for $H=\max_v h_v$, $\Phi\le nH-c(H)$, which tends to minus infinity as $H\to\infty$. The objective is continuous and the nonnegative orthant is closed. At a maximum we have $S(x)>0$. If $S(x)=0$, then $h_x=0$ and increasing it by a sufficiently small $a>0$ gains at least $a$ in score at $x$, at penalty $c(a)=O(a^2)$.
+
+\begin{lemma}\label{lem:stationary}
+At a maximum every vertex has a unique winning center. If $C_v$ is a nonempty cell with $s=|C_v|$, then
+\begin{equation}\label{eq:stationary}
+ c'(h_v)=s,\qquad e^{\lambda h_v}=1+\tau s.
+\end{equation}
+Unused centers have height zero. Every shortest path from a cell vertex to its winning center stays in the cell.
+\end{lemma}
+\begin{proof}
+A center winning at any vertex has positive height, so both one-sided derivatives in its height are available. If it uniquely wins at $u$ vertices and ties at $t$ others, the left derivative of $\Phi$ is $u-c'(h_v)$ and the right derivative is $u+t-c'(h_v)$. At a maximum the first is nonnegative and the second nonpositive. Thus $t=0$ and $c'(h_v)=u$. An unused positive-height center could be lowered slightly without changing the score sum, reducing its penalty. Along a shortest path toward a winner its cone increases exactly by the distance traveled, while every other cone increases by at most that amount. Strict winning persists.
+\end{proof}
+By positivity, $d(v,x)<h_v$ in its cell. The strong diameter is less than $2h_v=(32/\tau)\log(1+\tau s)$, giving~\eqref{eq:diam} since $\eps/2\le\tau\le\eps$.
+
+Our estimates for a cell of size $s$ will involve a factor $(1+\tau s)/(\tau s)$. A tiny cell would make this factor large. Deleting its center turns out to save more in penalties than the scores can lose.
+\begin{lemma}\label{lem:small}
+Every proper cell of a maximizing height vector has $\tau |C|>1$.
+\end{lemma}
+\begin{proof}
+Let $xy$ cross the boundary of $C_v$, with $x\in C_v$, and let $w$ win at $y$. Then $s_w(x)\ge S(x)-2$. As $C_v$ is connected, any $z\in C_v$ is at internal distance at most $s-1$ from $x$. Lipschitzness implies $S(z)-s_w(z)\le2s$. Resetting $h_v$ to zero therefore loses at most $2s^2$ in total score. Scores outside $C_v$ do not change. The saved penalty, writing $t=\tau s$, equals $(t-\log(1+t))/(\tau\lambda)$ by~\eqref{eq:stationary}. For $0\le t\le1$, $t-\log(1+t)\ge t^2/4$ (integrate $u/(1+u)\ge u/2$). Thus $t\le1$ would save at least $4s^2$, contradicting maximality.
+\end{proof}
+
+\paragraph{Control of near ties.} The following stronger statement also gives the multiscale boundary theorem. Let $A$ denote the active centers (those with nonempty cells). For $v\in A$ and $a\ge0$, define
+\begin{align*}
+ E_a(v)&=\{x\notin C_v:S(x)-s_v(x)\le a\},\\
+ I_a(v)&=\{x\in C_v:s_v(x)-\max_{w\in A\setminus\{v\}}s_w(x)\le a\}.
+\end{align*}
+An absent competitor has score $-\infty$. In particular a cell equal to a whole component has both sets empty. This convention ignores inactive competitors when measuring internal margins.
+Figure~\ref{fig:gaps} shows why the same score gap detects boundary vertices both inside and outside a cell. The sum of the score changes for the two opposite perturbations of size $2a$ is at least $a$ at each such vertex.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.34cm,y=.47cm,font=\small]
+ \fill[sea!7] (-.34,-1.15) rectangle (4.50,5.59);
+ \fill[rust!6] (4.50,-1.15) rectangle (8.34,5.59);
+ \draw[densely dashed,ink!65] (4.5,-1.16)--(4.5,5.61);
+ \draw[ink!40,->] (-.37,0)--(8.60,0);
+ \foreach \j in {0,2,4}{\node[left,ink] at (-.40,\j) {\scriptsize $\j$};}
+ \draw[thick,sea] (0,5)--(5,0);
+ \draw[thick,rust] (4,0)--(8,4);
+ \node[key,text=sea] at (1.88,4.5) {$s_v=5-j$};
+ \node[key,text=rust] at (6.63,3.77) {$s_w=j-4$};
+ \foreach \j in {0,...,4}{\fill[sea] (\j,5-\j) circle[radius=2pt];}
+ \foreach \j in {5,...,8}{\fill[rust] (\j,\j-4) circle[radius=2pt];}
+ \draw[ink,thick] (0,-.82)--(8,-.82);
+ \foreach \j in {0,...,8}{\node[pt] at (\j,-.82) {}; \node[below] at (\j,-1.06) {\scriptsize $x_{\j}$};}
+ \foreach \j in {3,4}{\node[highlight,inner sep=2.45pt] at (\j,-.82) {};}
+ \foreach \j in {5,6}{\node[pt,fill=rust!25,draw=rust,inner sep=2.45pt] at (\j,-.82) {};}
+ \draw[sea,line width=1.1pt] (2.80,-2.34)--(4.2,-2.34) node[midway,below] {$B_2^-(C_v)$};
+ \draw[rust,line width=1.1pt] (4.80,-2.34)--(6.2,-2.34) node[midway,below] {$B_2^+(C_v)$};
+ \node[above] at (0,5) {$v$}; \node[above] at (8,4) {$w$};
+\end{tikzpicture}
+\caption{Two active centers on a path, with heights 5 and 4. Only the nonnegative parts of their scores are plotted. The cut lies between $x_4$ and $x_5$. At the four marked vertices the absolute gaps are $3,1,1,3$, all at most $2r=4$. The heights illustrate the distance comparison and need not maximize the potential.}\label{fig:gaps}
+\end{figure}
+
+\begin{lemma}\label{lem:margin}
+For each active center and $a\ge0$, $|E_a(v)|+|I_a(v)|\le (e^{\tau a/2}-1)|C_v|$.
+\end{lemma}
+
+\begin{proof}
+Only a proper cell and $a>0$ need consideration. Set $s=|C_v|$ and $z=2\lambda a$. We can use the same cost formula for all real heights. It is nonnegative and minimized at zero, so replacing all negative heights by zero cannot lower the objective. A maximizer on the nonnegative orthant therefore remains a global maximizer with unrestricted heights.
+
+For each $x$ let $M_x=\max_{u\ne v}s_u(x)$, including inactive centers, and put $g_x=s_v(x)-M_x$. For a change $t$ in $h_v$, the new winning score is $M_x+\max\{0,g_x+t\}$. Its values at $t=2a$ and $t=-2a$, less twice its value at zero, sum to
+\[
+                 \max\{0,2a-|g_x|\}.
+\]
+This identity follows by distinguishing $g_x<-2a$, $|g_x|\le2a$ and $g_x>2a$. Every vertex of $E_a(v)$ or $I_a(v)$ has $|g_x|\le a$. In particular including inactive rivals can only decrease the inside winning margin. All other vertices contribute nonnegative terms.
+
+Add the two optimality inequalities for the changes $2a$ and $-2a$. By~\eqref{eq:stationary},
+\begin{align*}
+ a\bigl(|E_a(v)|+|I_a(v)|\bigr)
+ &\le c(h_v+2a)+c(h_v-2a)-2c(h_v)\\
+ &=\frac{1+\tau s}{\lambda\tau}(e^z-1)(1-e^{-z}).
+\end{align*}
+Divide by $as$ and use $1-e^{-z}\le z$ and $\tau s>1$ from Lemma~\ref{lem:small}. The resulting bound is
+\[
+ \frac{2(1+\tau s)}{\tau s}(e^z-1)\le4(e^z-1)\le e^{4z}-1.
+\]
+The last step expands $(1+(e^z-1))^4$. Now $4z=\tau a/2$.
+\end{proof}
+\begin{proof}[Completion of the proof of Theorem~\ref{th:exist}]
+If $y$ is outside the cell but within distance $r$ of a cell vertex $x$, then $S(y)-s_v(y)\le2r$ by Lipschitzness. Similarly if $x$ is an internal boundary vertex within $r$ of an outside vertex $y$, the active center winning at $y$ has score at $x$ at least $S(x)-2r$. Hence the two boundary sets lie in $E_{2r}(v)$ and $I_{2r}(v)$, respectively. Lemma~\ref{lem:margin} proves~\eqref{eq:allr} simultaneously for all radii at the same maximizer. The diameter was established above.
+\end{proof}
+
+\subsection{Weighted extension and stability}
+\begin{theorem}\label{th:weighted}
+Let $0<\eps\le1$. Suppose vertex masses $\mu(x)>0$ and edge lengths are positive, with minimum vertex mass $\mu_0$ and maximum edge length $M$ (edgeless components are singletons). Take $M=1$ if there are no edges. There is a single partition satisfying, for all $r\ge0$,
+\begin{align*}
+ \mu(B_r^+(C))+\mu(B_r^-(C))&\le ((1+\eps)^{r/M}-1)\mu(C),\\
+ \diam(G[C])&\le (64M/\eps)\log(1+\eps\mu(C)/\mu_0).
+\end{align*}
+\end{theorem}
+\begin{proof}
+Normalize masses to $w=\mu/\mu_0$ and lengths by $M$. Use the score sum $\sum_x w(x)S(x)$, with the same unweighted center penalties. The derivative argument uses masses instead of counts. A proper cell of mass $s$ has at most $s$ vertices, and normalized edge lengths are at most one, so deleting its center loses at most $2|C|s\le2s^2$. This proves the same small-cell exclusion. All remaining near-tie and diameter arguments are unchanged with masses. Rescaling distance proves the result.
+\end{proof}
+
+\begin{proposition}\label{prop:stability}
+In the normalized setting of Theorem~\ref{th:weighted}, perturb the active heights of a continuous maximizer by numbers lying in an interval of width $a$. Recompute the cells using only these active centers and a fixed global tie order. Call them $C'_v$. Then
+\begin{align*}
+ w(C_v\triangle C'_v)&\le(e^{\tau a/2}-1)w(C_v),\\
+ w(B_r^+(C'_v))+w(B_r^-(C'_v))&\le(e^{\tau(r+a/2)}-1)w(C_v).
+\end{align*}
+The second inequality is asserted for nonempty new cells.
+\end{proposition}
+\begin{proof}
+Any vertex switching into or out of $C_v$ has its old advantage relative to an appropriate active competitor at most $a$. Thus the symmetric difference lies in $E_a(v)\cup I_a(v)$. On either side of a new $r$-boundary, the new score gap of $v$ against a competing active center is at most $2r$, using the same Lipschitz comparison as before. Relative scores change by at most $a$, so a vertex there belongs to $E_{2r+a}(v)$ or $I_{2r+a}(v)$ according to its old ownership. Apply the weighted version of Lemma~\ref{lem:margin}.
+\end{proof}
+\begin{corollary}\label{cor:round}
+On a unit-edge graph, there exist nonnegative integer heights and a global tie order realizing~\eqref{eq:allr}, with the diameter constant $64$ replaced by $132$. The same holds for positive vertex masses with normalized mass in the logarithm.
+\end{corollary}
+\begin{proof}
+Use the continuous construction with $\tau_0=\tau/2$, and round active heights up to integers, leaving dormant heights zero. New scores remain positive, so dormant centers cannot win. The increments have width at most one. By Proposition~\ref{prop:stability} and $e^{\tau/4}\le1+\eps/4\le5/4$, the new mass $s'$ is at least $3s/4$. For $r\ge1$, the new boundary is at most
+\[
+ (e^{\tau_0(r+1/2)}-1)s\le \tfrac43(e^{3\tau r/4}-1)s'\le(e^{\tau r}-1)s'.
+\]
+For $r<1$ it is empty. Consistent ties preserve shortest-path closure. Using stationarity, $2h'_v\le(64/\tau)\log(1+2\tau s'/3)+2\le(132/\eps)\log(1+\eps s')$, as $s'\ge1$. Finding a continuous maximizer efficiently is a separate algorithmic question.
+\end{proof}
+For positive edge lengths let $\ell$ be the smallest normalized edge length. Round upward on the grid $\ell\mathbb Z$. The errors have width at most $\ell\le1$, and for every nonempty boundary $r\ge\ell$, so $r+\ell/2\le3r/2$. The same proof gives the rescaled bounds, with no lattice assumption on the edge lengths.
+
+\section{A matching lower bound on trees}
+Branching forces the root cell to reach a leaf. Subdivision increases the distance to that leaf while keeping enough outward directions to violate the boundary condition if the cell stops early. Figure~\ref{fig:root} illustrates the counting argument.
+\begin{theorem}\label{th:lower}
+For every $n\ge3$ and $0<\eps\le1$ there exists an $n$-vertex tree of maximum degree three such that any partition into connected cells with $b_1(C)\le\eps |C|$ for every cell contains a cell of diameter at least
+\[
+ \frac{1}{16\log 2}\,\eps^{-1}\log(1+\eps n).
+\]
+\end{theorem}
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1.1cm,y=.71cm,font=\small]
+\coordinate (rt) at (0,0);
+\coordinate (a) at (-2,-2);\coordinate (b) at (2,-2);
+\foreach \v/\w in {rt/a,rt/b}{\draw[ink,thick] (\v)--(\w) coordinate[midway] (m\w);}
+\foreach \v/\i/\u in {a/-3/l,a/-1/r,b/1/s,b/3/t}{
+ \draw[ink,thick] (\v)--(\i,-4) coordinate[midway] (m\u);
+ \node[pt] (\u) at (\i,-4) {};\node[pt] at (m\u) {};
+}
+\foreach \v/\w in {rt/a,rt/mb,a/ml,a/mr}{\draw[sea,line width=1.65pt] (\v)--(\w);}
+\foreach \i in {rt,ma,mb,a,ml,mr}{\node[highlight,inner sep=2.5pt] at (\i) {};}
+\foreach \i in {l,r,b}{\node[pt,draw=rust,fill=rust!24,inner sep=2.6pt] at (\i) {};}
+\draw[ink!22] (3.75,0)--(3.75,-4.1);
+\node[anchor=west,align=left,text=ink] at (4.06,-2.1)
+ {$p=2$ branching vertices\\[4pt]$|C|=6=p(2L-1)$\\[4pt]$b_1(C)=3=p+1$\\[4pt]$\varepsilon |C|=3/2$};
+\end{tikzpicture}
+\caption{A depth-two binary tree with each edge replaced by a path of length $L=2$. The six vertices joined by heavy edges form a candidate root cell without an original leaf. Each of the three outgoing directions contributes a different outside neighbor (shaded circles). At $\eps=1/4$ the cell fails even the external boundary test.}\label{fig:root}
+\end{figure}
+
+\begin{proof}
+Let $L=\max\{1,\lfloor1/(2\eps)\rfloor\}$ and take the largest $t$ for which $n_t=1+2L(2^t-1)\le n$. If $t\ge1$, subdivide every edge of the complete depth-$t$ rooted binary tree into a path of length $L$, and add the remaining vertices as a path at an original leaf. The degree bound is preserved.
+Consider the cell containing the original root. Suppose it contains no original leaf. Its $p\ge1$ original branching vertices induce a rooted subtree with $p-1$ internal child links and $p+1$ outgoing child directions. It contains at most $L-1$ subdivision vertices along each such link or direction. Hence $|C|\le p(2L-1)$, whereas its distinct outside neighbors include exactly one on each outgoing direction, giving $b_1(C)=p+1$. Since $\eps(2L-1)\le1$, this is impossible. The cell therefore reaches an original leaf, at distance $tL$.
+Now $1/4\le\eps L\le1$ and $n<n_{t+1}<2^{t+2}L$, so $\log(1+\eps n)<(t+3)\log2\le4t\log2$. This yields the stated lower bound. If $t=0$, take the $n$-vertex path. Then $n<1+2L$ and $n\ge3$ imply $L\ge2$ and $\eps(n-1)<1$. Every proper cell has at least one outside neighbor, so the entire path is the only valid partition. Its diameter $n-1\ge 2n/3$ is more than the required bound.
+\end{proof}
+The theorem matches the uniform worst-case dependence of Theorem~\ref{th:exist} on $n$ and $\eps$ up to absolute constants. It only forces one cell to have large diameter. The hypothesis $n\ge3$ is necessary in the external-only formulation. With $n=2,\eps=1$, singleton cells suffice. The exterior factor matters. Allowing three external neighbors per vertex makes singleton cells feasible on every subcubic graph.
+
+\section{A density-sensitive deterministic construction}\label{sec:local}
+We first obtain the radius-one guarantee without computing a distance matrix. The construction also provides a useful weighted quotient algorithm. The integrality of the masses in this section is essential.
+\begin{theorem}\label{th:local}
+Let $Q$ be a unit-edge graph with positive integer vertex masses $w$, total mass $W$, $m_Q$ edges, and suppose for every $X\subseteq V(Q)$ that
+\begin{equation}\label{eq:density}
+ |E(Q[X])|\le D w(X).
+\end{equation}
+For fixed rational $0<\eps\le1$, a deterministic algorithm finds a connected partition satisfying
+\[
+ w(B_1^+(C))+w(B_1^-(C))\le\eps w(C),\qquad
+ \diam(Q[C])\le\frac{270}{\eps}\log(1+\eps w(C))
+\]
+in $\twO_\eps(m_Q+(D+1)W)$ time. More explicitly, apart from polynomial preprocessing in the bit length of $\eps$, the number of short-word operations is
+\[
+ O\left(\left[m_Q+|V(Q)|+(D+1)W\eps^{-2}\log(1+\eps W)\right]\log(W+2)\right)
+\]
+when $\theta W>1$, where $\theta$ is the dyadic parameter chosen below. When $\theta W\le1$, linear graph work suffices. The algorithm need not know $D$.
+\end{theorem}
+\subsection{Integer height dynamics}
+The discrete algorithm needs only three counts per cell. An upward move tests the exterior, a downward move tests the interior, and a unit downward move prevents an excessively tall center from keeping a small cell. We round the tests in a direction that preserves a strict increase of the exact objective.
+Take $\theta$ to be the largest integer power of two not exceeding $\eps$, so $\eps/2<\theta\le\eps$. If $\theta W\le1$, output the components. Their diameters are at most their sizes minus one and $\eps W<2$, so the claim holds. Otherwise put $\eta=\theta/64$, $q=1+\eta$, and define exact increments and penalties by
+\[
+ p_j=\frac{q^{j+1}-1}{\theta},\quad c(h)=\sum_{0\le j<h}p_j,
+ \quad P(h)=\sum_{j=0}^3p_{h+j}.
+\]
+For short-word comparisons, take $\Delta=\theta/4096$ and
+\[
+ \bar p_0=1/64,\quad \bar p_{j+1}=\Delta\left\lceil(q\bar p_j+1/64)/\Delta\right\rceil,
+ \qquad\bar P(h)=\sum_{j=0}^3\bar p_{h+j}.
+\]
+Since $p_{j+1}=qp_j+1/64$, induction yields $p_j\le\bar p_j\le qp_j$ (the rounding error of at most $\Delta=\eta/64$ is absorbed by the excess constant term of $qp_{j+1}$). The exact potential used only for analysis is $\Phi=\sum_x w(x)S(x)-\sum_v c(h_v)$, for the integer heights and scores $S$ as before. Break ties with a common total priority order. Geodesic closure holds with this order, since a competitor beating a center along a shortest path would beat it at the endpoint. In a nonempty cell the distance to its center is at most its height. Initially all heights are zero.
+
+Write $s=w(C_v)$, $b=w(B_1^+(C_v))$, $i=w(B_1^-(C_v))$ for the current center $v$ at height $h$. The following rules apply even to empty cells (all their counts are zero):
+\begin{alignat*}{2}
+\text{I:}\quad & h\gets h+4 &&\quad\text{if }4s+2b>q\bar P(h);\\
+\text{D1:}\quad & h\gets h-1 &&\quad\text{if }h\ge1,\ s\le(1-2\eta)\bar p_{h-1};\\
+\text{D4:}\quad & h\gets h-4 &&\quad\text{if }h\ge4,\ 4s-2i\le(1-2\eta)\bar P(h-4).
+\end{alignat*}
+After an increase give the center last priority. Decreases leave the order unchanged. Always prefer increases globally, and keep raising a chosen eligible center until it is no longer increase-eligible. Call this a batch. When no increase is eligible, choose an eligible decrease. Terminate only when all three predicates are false. Fix deterministic orders for all choices.
+
+\begin{lemma}\label{lem:movelocal}
+Each move increases $\Phi$ by at least $\eta/64$. All heights remain at most $L=4+\lceil\log_q(1+\theta W)\rceil$. There are at most $64WL/\eta$ elementary moves.
+\end{lemma}
+\begin{proof}
+Raising gains at least $4s+2b$ in the score sum, by the exterior slack bound of two on every radius-one boundary vertex. Hence the improvement is greater than $\eta P(h)$. A unit decrease loses at most $s$ in score. A four-unit decrease loses at most $4s-2i$, since internal boundary vertices have another center within two score units. As $(1-2\eta)q\le1-\eta$, these decreases improve by at least $\eta p_{h-1}$ and $\eta P(h-4)$ respectively. Each penalty increment is at least $1/64$. A legal increase requires $4p_h\le q\bar P(h)<4W$. This bounds the post-increase height by $L$, and decreases cannot enlarge it. The potential starts at zero and is always at most $WL$.
+\end{proof}
+
+\begin{lemma}\label{lem:terminal-local}
+Every nonempty terminal cell has $b+i\le(9/14)\theta s$ and diameter at most $(270/\eps)\log(1+\eps s)$.
+\end{lemma}
+\begin{proof}
+For $h\le3$, $q\bar P(h)\le q^2P(3)\le22q^8/64<1$, using $p_j\le(j+1)q^j/64$. A nonempty integer-mass cell would then be increase-eligible. Thus $h\ge4$. The unavailable D1 and I moves imply
+\[
+ p_{h-1}<s/(1-2\eta),\qquad 4s+2b\le q^2P(h).
+\]
+Using $p_{h+j}=q^{j+1}p_{h-1}+(q^{j+1}-1)/\theta$ gives
+\[
+ b\le2\left(\frac{q^6}{1-2\eta}-1\right)s+
+ \frac{q^2}{2\theta}\sum_{j=1}^4(q^j-1)<20\eta s+1/8.
+\]
+For the last inequality, $q^5\le 1/(1-5\eta)<9/8$, $q^6-1\le6\eta q^5$, and $\sum_{j=1}^4(q^j-1)\le10\eta q^3$. Because $b$ is integral, either $b=0$ or $1/8\le b/8$, hence $b\le(160/7)\eta s$. Ineligibility of D4 gives $4s-2i>(1-2\eta)P(h-4)$, and the increase test gives $P(h)\ge4s/q^2$. Now $P(h)=q^4P(h-4)+4(q^4-1)/\theta$, so
+\[
+ i<2s\left(1-\frac{1-2\eta}{q^6}\right)+\frac{2(1-2\eta)(1-q^{-4})}{\theta}
+ \le16\eta s+1/8.
+\]
+Here $1-q^{-k}\le k\eta$. Integrality yields $i\le(128/7)\eta s$. The sum is at most $(288/7)\eta s=(9/14)\theta s$.
+The D1 inequality also gives $q^h<1+\theta s/(1-2\eta)$. Since $\log(1+\eta)\ge\eta/(1+\eta)$ and $\log(1+at)\le a\log(1+t)$ for $a\ge1$,
+\[
+ 2h<\frac{128(1+\eta)}{\theta(1-2\eta)}\log(1+\theta s)
+ \le\frac{270}{\eps}\log(1+\eps s).
+\]
+Shortest-path closure proves the diameter bound.
+\end{proof}
+\subsection{Local implementation and charging}
+It remains to avoid a global update per move. Store the winner $a(x)$ and its exact distance $d_x=d(a(x),x)$, reading $S(x)=h_{a(x)}-d_x$ lazily. For each vertex $y$ maintain a sparse dictionary of counts $d_y(v)=|N[y]\cap C_v|$. Its positive keys identify the centers whose closed neighborhoods contain $y$. Maintain cell mass and closed-neighborhood mass for every center. Changing an owner of $x$ updates counts at each $y\in N[x]$, with mass updates exactly on zero/nonzero transitions. A vertex is internal boundary precisely when $d_y(a(y))<\deg(y)+1$. For an owner change, subtract and add internal-boundary contributions for affected vertices $y\in N[x]$ using their old and new counts and owners. Balanced dictionaries and a set of touched center IDs suffice. Update only the eligibility of centers whose height, cell mass, or boundary masses changed. The total dictionary support is at most $2m_Q+|V(Q)|$. Use increasing timestamps for last priority and epoch marks for local visitation. Store a vertex list for each current cell. While updating counts after a search, apply each owner change separately and test the move predicates only after all changes have been made. Thus a vertex incident to several changes contributes its exact final amount by telescoping, even if intermediate assignments would not be valid cells.
+
+\paragraph{One search per increase batch.} Suppose a batch raises $v$ from height $h_0$. Let $S_0$ be the baseline score, and $F(x)=d(v,x)+S_0(x)$. Since $v$ has a nonempty cell at the start, $S_0(v)=h_0$. On oriented edge $xy$ put length $1+S_0(y)-S_0(x)\in\{0,1,2\}$. Shortest-path length from $v$ in this reweighting is $F(x)-h_0$, by telescoping. At height $H>h_0$ the cell is exactly $\{x:F(x)<H\}$ because all other heights are unchanged, and ties are lost by the raised center. Use a persistent Dijkstra search, extending its settled prefix to this threshold after each raise. Each vertex newly settled is relabeled if necessary and stores distance $F(x)-S_0(x)$. No previously settled adjacency needs to be scanned again. Cache baseline scores on first access. A vertex initially owned by $v$ has baseline $h_0-d_x$. A vertex not yet captured has unchanged score. A captured vertex has already cached its baseline. This requires no initial copy of the whole graph. The final cell contains every settled vertex and all accessed vertices lie in its closed neighborhood. Each newly acquired vertex changes owner once in a batch. With balanced queues, the work is at most a logarithmic factor times $|N[C]|+|E(Q[N[C]])|$ plus the number of elementary raises.
+
+\paragraph{Decrease.} Only the old cell $C$ can change. After lowering the height, recompute inside $Q[C]$ by maximum-score multisource shortest paths, breaking ties by the common priority. Include a seed at every $x\in C$ with its own height and a seed for every edge $yx$ entering $C$ carrying the unchanged winner at $y$ and score $S(y)-1$. Each seed and continuation describes a valid walk. A globally optimal path either stays inside $C$ or has a last entering edge, whose seed is at least as good as that path's originating cone. Thus the local computation is exact. More explicitly, if the seed on a last entering edge were strictly better in score or priority, following the suffix of the path would contradict global optimality at the target. Each winning seed path has exact distance for its owner since a shorter path would strictly improve the score. Store the new owners and their distances. Updating dictionaries after the recomputation takes time proportional to the same scanned neighborhood incidences. Empty cells cost constant administrative work.
+
+\paragraph{Amortization.} When no increase is eligible at a center, $w(N[C])\le q\bar P(h)/2\le q^2P(h)/2$. Also $p_{j+4}\le5q^4p_j$ for every $j\ge0$ (expand the four extra powers, or maximize the ratio at $j=0$). Hence $P(h+4)\le5q^4P(h)$. At the end of an increase batch, its final neighborhood mass is $O(\Delta\Phi_{\rm last}/\eta)$, using the gain of its last raise. Before a D4 decrease the old neighborhood mass is $O(P(h-4))=O(\Delta\Phi/\eta)$, because globally no increase is eligible. Before D1, $P(h)\le20q^4p_{h-1}$ gives the same charge. Summing distinct charged gains, the total of all final batch and old decrease neighborhood masses is $O(WL/\eta)$. By~\eqref{eq:density} the total graph work, including dictionary operations and queues, is $O((m_Q+|V(Q)|+(D+1)WL/\eta)\log(W+2))$. This accounts for administrative work as well, by Lemma~\ref{lem:movelocal}.
+
+\paragraph{Arithmetic.} For $\theta W>1$, $1/\theta<W$, $L=O(\theta^{-1}\log(1+\theta W))$, and heights, time stamps, and all scaled rounded penalties through $L+4$ have $O(\log(W+2))$ bits. Indeed $q^{L+5}=O(1+\theta W)$, $\bar p_j=O(W)$ there, and the denominator $1/\Delta=4096/\theta$ is polynomial in $W$. One need not compute a logarithm or exact large power to run the algorithm. Generate rounded increments by the dyadic recurrence on demand, using the height bound for analysis. Exact dyadic comparisons cost short-word operations. The input rational is used only to choose $\theta$. The potential itself is never evaluated. Substituting $L$ yields Theorem~\ref{th:local}. The mass dependence is pseudopolynomial for arbitrary binary weights, but $W=n$ for bag-cardinality weights.
+
+\subsection{The time--diameter tradeoff from carving and lifting}
+Dense subgraphs make the local bound expensive. We contract connected bags, give each bag its cardinality as mass, and charge every quotient edge to the earlier bag. The stopping rule for growing a bag controls both the charge and the distance lost under contraction.
+\begin{theorem}\label{th:quot}
+For fixed rational $0<\eps\le1$ and any integer $\rho\ge2$ (one may cap $\rho$ at $\max\{2,n\}$), a deterministic algorithm finds a partition of an unweighted graph with $f(C)\le\eps|C|$ for every cell, strong diameter
+\[
+ O\left((1+\log_\rho n)\eps^{-1}\log(1+\eps |C|)\right),
+\]
+and time $\twO_\eps(m+\rho n)$. In particular, for any fixed $\delta>0$ the time is $\twO_{\eps,\delta}(m+n^{1+\delta})$ and the diameter is $O_{\eps,\delta}(\log(n+1))$. Near-linear time gives $O_\eps(\log^2(n+1))$ diameter, or $O_{\eps,\delta}(\log(n+1))$ diameter if $m\ge n^{1+\delta}$.
+\end{theorem}
+\begin{proof}
+In a residual induced graph choose a vertex, let $A_j$ be its BFS balls, and stop at the first $j\ge1$ with $|A_j|\le\rho |A_{j-1}|$. Remove $A_{j-1}$ as a bag. Its strong diameter is at most $2(j-1)=O(1+\log_\rho n)$ and there are at most $(\rho-1)|A_{j-1}|$ residual outside neighbors. Only scan adjacency of vertices in the ultimately removed inner ball. The final outer layer is counted but its adjacency is not expanded. Thus the carving costs $O(n+m)$ over all bags.
+Form the simple quotient, with a vertex of mass equal to each bag size, and orient quotient edges from earlier to later removed bags. The number of distinct later neighbors is at most the number of residual original outside vertices, so $\deg^+(B)\le(\rho-1)w(B)$. Summing over any induced quotient subgraph verifies~\eqref{eq:density} with $D=\rho-1$. Sorting original edges by their bag endpoints builds this simple quotient in $\twO(n+m)$ time. Apply Theorem~\ref{th:local} with $W=n$. Lift a quotient cell to the union of its bags. Each original exterior boundary vertex lies in an exterior boundary bag. Each original interior boundary vertex lies in an interior boundary bag. Their total count is at most the sum of the two quotient boundary masses. For bag diameter at most $d_0$ and quotient diameter $d_1$, traverse a quotient path using interbag edges and internal bag paths to obtain strong diameter at most $(d_0+1)d_1+d_0$.
+After lifting, all lists $N[C]$ may be constructed in $O(n+m)$ time by scanning each vertex and its neighbors and deduplicating within each cell with epoch marks. For near-linear time with squared logarithmic diameter take $\rho=2$. For fixed exponent slack take $\rho=\max(2,\lceil n^{1/k}\rceil)$ for a fixed integer $k\ge1/\delta$. To exploit density, take $\rho=2+\lceil m/n\rceil$. The last choice gives diameter $O_\eps(\log^2(n+1)/\log(2+m/n))$. All these choices are computable with short-integer arithmetic.
+\end{proof}
+\begin{corollary}\label{cor:degree}
+Theorem~\ref{th:local} is near-linear on bounded-arboricity unweighted graphs. On arbitrary graphs it is near-linear for masses $w(v)=\max\{1,\deg(v)\}$, with the boundary guarantee measured in the same degree volume.
+\end{corollary}
+\begin{proof}
+Arboricity bounds the induced density. For degree masses, $|E(G[X])|\le w(X)/2$ and $W\le2m+n$. Neither assertion uses a cardinality guarantee for degree-weighted cells.
+\end{proof}
+For any radius-one two-sided partition, the mass of vertices incident to an intercell edge is at most $\eps W/2$ because the sum of internal boundary masses is exactly this mass, while the sum of external boundary masses is at least this mass. Deleting these vertices does not necessarily preserve the strong diameters of the remaining pieces, since internal short paths may use the deleted vertices.
+
+\subsection{A lower bound on the contraction tradeoff}
+\begin{theorem}\label{th:contraction-lower}
+For integers $d\ge1$ and $N\ge256^{2d+2}$, some connected simple $N$-vertex graph with at most $(33/32)N-1$ edges has the following property. For every partition into connected bags of weak diameter at most $d$, the simple quotient $Q$, weighted by original bag cardinalities, has a nonempty subset $X$ with
+\[
+ \frac{|E(Q[X])|}{w(X)}\ge\frac{N^{1/(2d+2)}}{512}.
+\]
+Consequently, a uniform guarantee of bag diameter $d$ and induced quotient density at most $D\ge1$ requires
+\[
+ d+1\ge\frac{\log N}{2\log(512D)}.
+\]
+Together with the carving step of Theorem~\ref{th:quot}, this gives the optimal order $\Theta(1+\log N/\log(D+1))$ for diameter plus one, up to absolute constants, in this contraction model.
+\end{theorem}
+\begin{proof}
+Put $g=2d+2$, $h=\lfloor N^{(g-1)/g}\rfloor$, $\lambda=h^{1/(g-1)}$. Then $\lambda\ge256$, $h\ge d$, $h\lambda\le N$, and $\lambda\ge N^{1/g}/2$. Take a random simple graph on $h$ vertices with independent edge probability $\lambda/(4h)$. The expected number of edges is at least $h\lambda/16$. If $Z$ is the number of simple cycles of lengths three through $g$, then
+\[
+ \mathbb E Z\le\sum_{j=3}^g\frac{(\lambda/4)^j}{2j}
+ \le(\lambda/4)^g=\frac{h\lambda}{4^g}\le\frac{h\lambda}{256}.
+\]
+Thus a realization exists with at least $h\lambda/32$ edges after deleting one edge from each remaining short cycle. Retain exactly $M=\lfloor h\lambda/32\rfloor$ edges and all $h$ vertices, and connect the components by bridges. This produces a connected core $H$ of girth greater than $g$, with $M\le |E(H)|\le M+h-1$. Attach a pendant path of $N-h$ new vertices to one core vertex. The resulting $G$ has the required sparsity and girth.
+
+First consider connected bags of strong diameter at most $d$. Every bag induces a tree, since otherwise a nontree edge of a BFS tree in the bag creates a cycle of length at most $2d+1$. Two bags have at most one interbag edge, since two distinct such edges together with the two within-bag connecting paths would form a cycle of length at most $2d+2$. Let $X$ be the bags meeting $H$. At most one of them meets the pendant path, and at most $d$ path vertices belong to this bag. Hence $w(X)\le h+d\le2h$. At most $h$ core edges are internal to bags, and the other core edges remain distinct in $Q[X]$. Therefore
+\[
+ |E(Q[X])|\ge |E(H)|-h\ge M-h\ge h\lambda/128.
+\]
+Dividing by $w(X)$ proves the bound. For connected bags of weak diameter at most $d$, any internal shortest path of length greater than $d$ would have a prefix of $d+1$ edges whose endpoints admit an ambient path of length at most $d$. Their union contains a cycle of length at most $2d+1$, a contradiction. Thus weak diameter suffices here.
+
+The numerical consequence follows by taking logarithms. When $N<256^{2d+2}$ it holds directly because $D\ge1$. For the upper bound, the first-growth-failure carving with threshold $\rho=D+1$ (or the real threshold of that value) has diameter $O(1+\log N/\log(D+1))$ and orients the quotient with $\deg^+(B)\le D w(B)$. The lower bound also has the trivial saturation $d+1\ge1$.
+\end{proof}
+The uniform quotient-density requirement is essential to the obstruction. It does not exclude algorithms retaining port distances, choosing nonuniform bag diameters, or splitting previously formed bags.
+
+
+\subsection{Application to multiple-source shortest paths}
+The only decomposition parameters needed by the algorithm of Saha, Xu and Ye~\cite[Theorem~5.1 and Claim~5.8]{SXY} are an ambient diameter bound and a bound on the \emph{sum} of the neighborhood sizes. We include the batching argument to specify the dependence on the deterministic Boolean product used. The reduction is theirs. Our contribution to this application is a deterministic partition with $d=O(\log(n+1))$ and total size at most $2n$.
+
+\begin{corollary}\label{cor:mssp}
+Let $T(b,t,t)$ bound the time for deterministic Boolean multiplication of a $b\times t$ matrix by a $t\times t$ matrix, including input and output. Assume the bound is nondecreasing in its dimensions and satisfies
+\[
+              T(2b,2t,2t)\ge 4T(b,t,t)
+\]
+for positive integers $b,t$. For $1\le k\le n$, distances from $k$ specified sources in an undirected unweighted graph can be computed deterministically in
+$\twO(n^2+T(k,n,n))$ time.
+\end{corollary}
+\begin{proof}
+Take $\eps=1$ and $\delta=1/2$ in Theorem~\ref{th:quot}. The construction, including the neighborhood lists, takes $\twO(n^2)$ time. Write $t_i=|N[C_i]|$ and let $d$ be the maximum strong diameter. Thus $\sum_i t_i\le2n$.
+
+Run one breadth-first search per source, with independent layer counters. For each live source retain its unprocessed current layer and a separate buffer for newly discovered vertices of the next layer. Let $b_i$ count the live sources with an unprocessed current vertex in $C_i$. When $p$ sources are live, $\sum_i b_i\ge p$, so some $i$ has
+\[
+                       b_i> p\,t_i/(4n).
+\]
+Select such a cluster and process the part of each of these $b_i$ current layers in $C_i$. Mark all previously unseen neighbors for their respective next layers, then remove the processed vertices from the current layers. A source advances only when its entire current layer is exhausted and retires if the next layer is empty. Thus this is an interleaving of ordinary breadth-first searches. Vertices never reached keep distance infinity.
+
+For a fixed source, all reachable vertices of $C_i$ lie in at most $d+1$ consecutive layers, and it participates at most once per such layer at $i$. During a phase with $p_0/2<p\le p_0$, at most $p_0$ distinct sources are available at the start. Each selection of $i$ processes more than $p_0t_i/(8n)$ source occurrences. Hence there are $O((d+1)n/t_i)$ selections of $i$ per phase and $O(\log(k+1))$ phases. The phase bound uses the initial live set of that phase, since sources only retire.
+
+If $kt_i<n$, scan the relevant adjacency lists directly. Each source occurrence at this cluster costs $O(t_i^2)$, for a total at most $k(d+1)t_i^2\le (d+1)nt_i$. Otherwise, set $b=\lfloor kt_i/n\rfloor\ge kt_i/(2n)$. At each selection split the participating sources into groups of at most $b$ and pad the last group with zero rows. Multiply the current-layer indicator rows restricted to $C_i$ by the adjacency matrix from $C_i$ to $N[C_i]$, padding to a $b\times t_i$ by $t_i\times t_i$ product. Its ones give exactly the candidate neighbors. The number of products over all selections of $i$ is at most the selection count plus $k(d+1)/b$, hence $\twO(n/t_i)$.
+
+Choose the largest $j\ge0$ with $2^jt_i\le n$. Since $2^jb\le k$, the scaling assumption yields
+\[
+ T(b,t_i,t_i)\le4^{-j}T(k,n,n)\le4(t_i/n)^2T(k,n,n).
+\]
+The multiplication cost for cluster $i$ is therefore $\twO((t_i/n)T(k,n,n))$. Both cases sum to the stated time. Even without scaling, the argument gives the direct sum of the individual product costs with the stated multiplicities.
+
+For bookkeeping, store the unprocessed vertices of each source in lists indexed by cluster, and list the participating sources at each cluster. Maintain a heap of the ratios $b_i/t_i$ using exact comparisons. Each source--vertex pair enters and leaves a current list at most once. Updates outside the scans and products cost $\twO(kn)$ in total. Building all fixed adjacency rectangles costs $O(\sum_i t_i^2)=O(n^2)$, and reading the Boolean outputs is charged to $T$.
+\end{proof}
+A polylogarithmic bound on the aggregate parameters would suffice for this application. We make no claim of an improved matrix multiplication exponent.
+
+\section{Deterministic all-radii construction}\label{sec:allalgorithm}
+The local rules in Section~\ref{sec:local} suffice at radius one. To handle all radii, we use exact numerical score gain and loss profiles. No explicit boundary reports are needed.
+The construction tests one move length per relevant radius. The main accounting distinction is between a change of owner and a change of score. Only the latter forces a global update of a target's contributions. The variation bound pays for these updates and the terminal inequality certifies the output.
+\begin{theorem}\label{th:algo}
+For fixed rational $0<\eps\le1$, a deterministic algorithm produces a connected partition satisfying~\eqref{eq:allr} with strong diameter less than $(1030/\eps)\log(1+\eps|C|)$. The time is
+\[
+ \twO_\eps\bigl(n^2+\min\{nm,M(n)\}\bigr),
+\]
+where $M(n)$ is a deterministic exact $O(\log n)$-bit integer matrix multiplication bound. Given the distance matrix, the time is $\twO_\eps(n^2)$ and the dynamic data structure has $O(n^2)$ records.
+\end{theorem}
+\subsection{Exact score dynamics}
+Choose $\theta$ as the largest integer power of two not exceeding $\eps/4$, so $\eps/8<\theta\le\eps/4$, and set $\eta=\theta/64$, $q=1+\eta$. Define $p_j,c(h)$ as in Section~\ref{sec:local} but use exact rational values throughout this section. Let
+\[
+ R=\lceil\log_{1+\eps}(n+1)\rceil,\quad T=4R,\quad
+ J=\min\{j:p_j\ge n\},\quad H=J+T,
+ \quad P_a(h)=\sum_{j=0}^{a-1}p_{h+j}.
+\]
+For fixed rational $\eps$, exact penalties through $H+T$ have $O_\eps(\log(n+2))$ bits, as do their sums after adding integer scores. These parameters can be computed by repeated multiplication. For a center $v$, define the score-sum gain $g_v(a)$ of increasing its height by $a$ and the score-sum loss $\ell_v(a)$ of decreasing by $a$ (when feasible). Initialize heights to zero. The legal moves are
+\begin{align*}
+ h_v\gets h_v+a\quad &\text{if }a\in\{4,8,\dots,4R\},\quad g_v(a)>(1+\eta)P_a(h_v);\\
+ h_v\gets h_v-a\quad &\text{if }a\in\{1,4,8,\dots,4R\},\ a\le h_v,\quad
+ \ell_v(a)\le(1-\eta)P_a(h_v-a).
+\end{align*}
+Choose any eligible move deterministically, moving a raised center to last priority using a monotonically increasing timestamp (no other priority key is renumbered). There is no need to impose a batch schedule here.
+\begin{lemma}\label{lem:variation}
+Every accepted move strictly improves $\Phi$, and all heights stay below $H$. There are at most $64nH/\eta$ moves and at most $2nH/\eta$ events in which a vertex's numerical score changes.
+\end{lemma}
+\begin{proof}
+An increase at height at least $J$ cannot be legal, since $g_v(a)\le an\le P_a(h_v)$. A legal increase starting below $J$ ends below $H$. A decrease cannot enlarge heights. Each move increases $\Phi$ by at least $\eta/64$. More precisely, the increase improvement $g-P$ is at least $\eta g/(1+\eta)$, and a decrease improvement $P-\ell$ is at least $\eta\ell/(1-\eta)$. Since $0\le\Phi\le nH$, the total positive and negative variations of scores sum to at most $2nH/\eta$. A nonzero score change has absolute value at least one because all scores are integral. Changes of owner at equal scores are not counted as numerical variation.
+\end{proof}
+
+\begin{lemma}\label{lem:multiscale-terminal}
+Any integer height vector in $\{0,\dots,H\}^V$ with no eligible move satisfies the all-radii and diameter conclusions of Theorem~\ref{th:algo}, with any fixed global priority order.
+\end{lemma}
+\begin{proof}
+Let a terminal nonempty cell have size $s$ and height $h$. We have $h\ge4$ because for $h\le3$, $P_4(h)\le22q^6/64<1$ while $g_v(4)\ge4s$. Ineligibility of the unit decrease gives
+\begin{equation}\label{eq:unitdown}
+ p_{h-1}<s/(1-\eta).
+\end{equation}
+Ineligibility of the four-increase gives $4s+2b_1\le(1+\eta)P_4(h)$. As $q^4\le1+5\eta$ and $(1+\eta)q^4/(1-\eta)\le1+8\eta$ for $\eta\le1/256$, expansion of the increments as before yields
+\[
+ b_1<2\left(\frac{(1+\eta)q^4}{1-\eta}-1\right)s+
+ \frac{2(1+\eta)(q^4-1)}\theta
+ \le\theta s/4+1/4.
+\]
+The last bound uses $q^4-1\le 5\eta$ and $\eta\le1/256$. A proper cell has $b_1\ge1$, so $\theta s>3$. Whole components have no boundary, so assume the cell is proper.
+
+For an integer $1\le r\le R$ put $a=4r$, $Q=q^a$, $\kappa=1+4\eta$. Lipschitzness gives $g_v(a)\ge as+(a/2)b_r$. The terminal increase condition and~\eqref{eq:unitdown} imply
+\[
+ as+(a/2)b_r\le\kappa P_a(h)\le \kappa\left(\frac{aQs}{1-2\eta}+\frac{a(Q-1)}\theta\right).
+\]
+Since $\theta s>1$ and $Q-1\ge4\eta$, this yields
+\[
+ b_r/s\le 2\left(\frac{\kappa Q}{1-2\eta}-1+\kappa(Q-1)\right)<9(Q-1).
+\]
+Indeed the coefficient is bounded by $2[\kappa/(1-2\eta)+\kappa+3/(2(1-2\eta))]<9$.
+If $h\ge a$, the internal slack bound gives $\ell_v(a)\le as-(a/2)i_r$. Terminal decrease ineligibility gives $\ell_v(a)>(1-\eta)P_a(h-a)$. The identity $P_a(h)=QP_a(h-a)+a(Q-1)/\theta$ and $P_a(h)\ge as/\kappa$ give
+\[
+ i_r/s\le2\left[1-\frac{1-\eta}{\kappa Q}+(1-\eta)(1-Q^{-1})\right]<7(Q-1).
+\]
+Use $1-Q^{-1}\le Q-1$ and $1-(1-\eta)/\kappa=5\eta/\kappa$. The coefficient is at most $2[5/(4\kappa)+(1-\eta)(1+\kappa^{-1})]\le6.5$. If $h<a$, then each summand in $P_a(h)$ is at most $(Q^2-1)/\theta$. Therefore $as\le\kappa P_a(h)$ implies $\kappa(Q^2-1)>1$. Thus $Q>8/7$ and $i_r\le s$ suffice.
+Combining these inequalities,
+\[
+ b_r+i_r\le16(Q-1)s\le(q^{64r}-1)s\le(e^{\theta r}-1)s\le((1+\eps)^r-1)s.
+\]
+For integer $r\ge R$ the right side is at least $ns$ and the left side is at most $n$. Real radii follow by taking their integer floor. Finally,~\eqref{eq:unitdown} implies $q^h<1+\theta s/(1-\eta)$, whence $2h<(1024(1+\eta)/\eps)\log(1+\eps s)<(1030/\eps)\log(1+\eps s)$. Geodesic closure gives the strong diameter.
+\end{proof}
+\subsection{Exact gain and loss profiles}
+Given distances, for every target $x$ maintain an indexed balanced tree of center keys $(d(v,x)-h_v,\operatorname{priority}(v),v)$ for reachable centers. Its first two entries give the winner $a(x)$, numerical score $S(x)$, and margin $m_x$ to the second-best center (infinity if absent). Each center stores a count/sum tree of margins of its currently owned vertices. A decrease loses score only at currently owned vertices, and ties have margin zero. Therefore
+\begin{equation}\label{eq:lossprofile}
+ \ell_v(a)=\sum_{x\in C_v}\min\{a,m_x\}.
+\end{equation}
+A split at $a$ answers this query in logarithmic time. For each center $u$ also store a count/sum tree of $K_{u,x}=S(x)+d(u,x)$ over reachable targets. Then
+\begin{equation}\label{eq:gainprofile}
+ g_u(a)=\sum_x\pos{h_u+a-K_{u,x}}.
+\end{equation}
+This is a prefix count/sum query. The infinite-margin entries in~\eqref{eq:lossprofile} are represented by a separate count.
+
+When center $v$ moves, update its one key at each target, recompute the first two entries, and update the appropriate old/new margin records. This explicitly pays for owner changes at equal scores. Whenever $S(x)$ changes, update $K_{u,x}$ for every reachable $u$. Thus each move and each score-change event costs $O(n\log n)$ tree operations. Lemma~\ref{lem:variation} bounds their number. Initialization needs $O(n^2\log n)$ time. Scanning all $O(nR)$ candidates after each move also fits $\twO_\eps(n^2)$. All rational comparisons incur only polylogarithmic factors (indeed the numbers have a common denominator of polynomial size for fixed $\eps$). This establishes the dynamic part of Theorem~\ref{th:algo}.
+
+For distance computation, repeated BFS takes $O(n(n+m))$ time. Alternatively use Seidel's deterministic distance-only APD algorithm~\cite{Seidel}. For completeness, on a connected noncomplete graph with adjacency matrix $A$, form its graph-square adjacency matrix via $A^2$. Recursively compute graph-square distances $T_{ij}=\lceil D_{ij}/2\rceil$. With $X=TA$, for distinct $i,j$ recover $D_{ij}=2T_{ij}$ if $X_{ij}\ge T_{ij}\deg(j)$ and $D_{ij}=2T_{ij}-1$ otherwise. When $D_{ij}=2t$, all neighbors of $j$ have squared-graph distance at least $t$ from $i$. When $D_{ij}=2t-1$, all are at most $t$, and at least one is $t-1$. The diameter halves each level. Complete graphs are the base case. This costs $O(M(n)\log n)$, treating components separately with block-diagonal padding if needed. No randomized path-successor recovery is needed. This proves Theorem~\ref{th:algo}.
+
+\subsection{Local ball refinement}
+\begin{corollary}\label{cor:localballs}
+Let $L_*=H+T=O_\eps(\log(n+2))$, $B=\max_x|\{v:d(v,x)\le L_*\}|$ and $I=\sum_x|\{v:d(v,x)\le L_*\}|$. The same algorithmic guarantee is achievable in $\twO_\eps((n+m)B)$ time, with $O(n+m+I)$ dynamic records.
+\end{corollary}
+\begin{proof}
+A center-target pair at distance greater than $L_*$ has score less than $-T$, whereas the winning score is at least zero. It can neither win nor contribute to any allowed gain or decrease loss. If an omitted center would be second-best, replacing its margin by infinity leaves every query in~\eqref{eq:lossprofile} unchanged. Retain only pairs at distance at most $L_*$. A move touches at most $B$ target trees. Each numerical score change touches at most $B$ gain profiles. To avoid scanning every candidate after each move, we maintain a canonical eligible move per center, updating only the moved center, the owners whose margin records changed, and centers whose gain profiles changed. These are exactly the centers whose eligibility may change, so the total candidate checking overhead is polylogarithmic per charged update. Truncated BFS with epoch marks builds the pairs in $O(n+m+I+\sum_x\deg(x)|B_{G}(x,L_*-1)|)\le O(n+m+I+2mB)$ time. No full-array clearing is needed. Use Lemma~\ref{lem:variation} for the dynamic cost.
+\end{proof}
+In particular, the algorithm is near-linear whenever all the relevant balls have polylogarithmic cardinality, as for bounded-degree graph families with uniformly bounded polynomial volume growth. The statement is not a claim that logarithmic radius by itself implies small cardinality.
+
+\section{Optimizing the potential on compact graph descriptions}
+The terminal lemma permits an alternative to simulating the dynamics. A global maximizer of the discrete potential in the height box $[0,H]^V$ is terminal. Any eligible decrease stays inside the box, and any eligible increase must start below $J$ and end below $H$, by the argument of Lemma~\ref{lem:variation}. Each would strictly improve the objective. This observation leads to algorithms parameterized by the supplied graph representation.
+
+\begin{lemma}\label{lem:localobjective}
+For integer heights and scores in $[0,H]$, $S(x)=\max_v(h_v-d(v,x))$ holds exactly when
+\begin{enumerate}[label=(\roman*),nosep]
+\item $h_x\le S(x)$ for all $x$,
+\item $|S(x)-S(y)|\le1$ on every edge $xy$,
+\item whenever $h_x<S(x)$, some neighbor $y$ has $S(y)=S(x)+1$.
+\end{enumerate}
+In particular the maximum of the discrete potential in the height box equals the maximum of
+\begin{equation}\label{eq:localobjective}
+ F(S)=\sum_{x\in V}S(x)-\sum_{x:\,\nexists y\in N(x),\ S(y)>S(x)}c(S(x))
+\end{equation}
+over integer 1-Lipschitz score assignments in the box. The minimizing realizing heights are $h_x=S(x)$ at vertices with no higher neighbor and $h_x=0$ elsewhere.
+Every maximizing score vector, with the cheapest realizing heights, yields the partition bounds of Theorem~\ref{th:algo}.
+\end{lemma}
+\begin{proof}
+Necessity of (i) and (ii) follows from the cones, and when $S(x)>h_x$ the first step toward a winning center proves (iii). Conversely (i) and (ii) bound every cone at $x$ by $S(x)$. Starting at $x$, follow strictly score-increasing edges until reaching a vertex $z$ with $h_z=S(z)$. Condition (iii) ensures such a path exists. If its length is $l$, then $h_z-l=S(x)$, so the cone at $z$ attains at least $S(x)$. For given Lipschitz scores, a vertex without a higher neighbor must have height equal to its score. Every other height may be zero without violating (iii). Since $c$ is increasing and $c(0)=0$, these are the cheapest heights, proving~\eqref{eq:localobjective}. The recovered heights maximize the potential in the box. By the improvement and height bounds of Lemma~\ref{lem:variation} they have no legal move, so Lemma~\ref{lem:multiscale-terminal} gives the claimed partition bounds.
+\end{proof}
+
+\begin{theorem}\label{th:tw}
+Given an $O(n)$-bag tree decomposition of width $t$, the all-radii guarantee and diameter of Theorem~\ref{th:algo} are achievable deterministically in $(n+m)(\log(n+2))^{O_\eps(t+1)}$ time and space.
+\end{theorem}
+\begin{proof}
+Normalize the supplied decomposition to a rooted nice one with empty root and leaves, vertex introduce/forget, edge introduce and binary join nodes. Each graph edge is introduced once in a bag containing its endpoints. Explicit paths of bag changes and copies at branching nodes give $O((t+1)n+m)$ nodes. One way to assign edges to bags efficiently is to enumerate and sort all unordered pairs in each supplied bag, match the graph-edge list to those records, then introduce each edge at a chosen occurrence. The polynomial factor in $t+1$ is absorbed in the bound.
+At each bag keep a score for every bag vertex and one bit per vertex telling whether an introduced incident edge in the subtree has a strictly higher endpoint. The value of a state is the maximum contribution to~\eqref{eq:localobjective} from vertices already forgotten, subject to the introduced edge constraints. At a vertex introduce set its bit to zero. At an edge introduce test the Lipschitz inequality and mark the lower endpoint when scores differ. At a forget, add $S(x)$ minus $c(S(x))$ if its bit is zero, otherwise add $S(x)$. All incident edges have by then been introduced. At a join, match scores, take bitwise OR of the flags, and sum the values (forgotten vertices of the two subtrees are disjoint). Maximize over compatible child states in each recurrence. The empty root gives the exact maximum. Backtracking gives scores, hence heights by Lemma~\ref{lem:localobjective}. The number of states per bag is at most $[2(H+1)]^{t+1}$, even pairwise enumeration at joins fits the bound. Exact potential values use $O_\eps(\log(n+2))$-bit arithmetic. Finally use lexicographic multisource shortest paths with initial distances $H-h_v$, recovering the preferred winning center under a fixed total priority. The last assertion of Lemma~\ref{lem:localobjective} now gives the desired bounds.
+\end{proof}
+
+\begin{theorem}\label{th:cw}
+Given a standard $k$-label clique-width expression of length $\mathcal L$ generating $G$, one can obtain the same all-radii partition deterministically in $(n+\mathcal L)(\log(n+2))^{O_\eps(k)}$ word time and space, without expanding its edge set. The representation consists of singleton creation, disjoint union, relabeling, and complete joins between distinct labels. The running time excludes the cost of finding an expression.
+\end{theorem}
+\begin{proof}
+Optimize~\eqref{eq:localobjective}. At an expression node, for each label $a$ record extrema $l_a,u_a$ of current scores and a parameter $f_a$ for the maximum score of additional neighbors supplied later by ancestor operations. Use $(H+1,-1)$ for empty extrema and $-1$ for absence of future neighbors. Later operations cannot distinguish two vertices currently sharing a label because relabels never split a class, and joins act uniformly on the class. Hence one future maximum suffices per label. A state value is the largest sum of vertex contributions, with the recorded extrema, all current edge inequalities, and the penalty subtracted at a vertex exactly if neither a current neighbor nor its label's future maximum is strictly higher. Inconsistent states have value $-\infty$. The recurrences are as follows.
+\begin{enumerate}[nosep]
+\item For a singleton of label $a$ and score $s$, the contribution is $s-c(s)$ if $f_a\le s$, and $s$ otherwise. Its extrema are $(s,s)$ and all other labels are empty.
+\item For disjoint union, both children receive the parent future vector. Combine child extrema by minimum and maximum over nonempty parts, and add their values.
+\item For relabel $a$ to $b$, merge their extrema and empty label $a$. Both former labels receive the future maximum for $b$. Other entries are unchanged.
+\item For a join between nonempty distinct labels $a,b$, require $u_a-l_b\le1$ and $u_b-l_a\le1$. In the child update $f_a$ to $\max(f_a,u_b)$ and $f_b$ to $\max(f_b,u_a)$, leaving extrema unchanged. A join with an empty class does nothing.
+\end{enumerate}
+The two cross-extrema inequalities check all edges of a join. Each future parameter accounts for the maximum additional neighbor score uniformly on its class. Induction up the expression now proves the recurrences. Duplicate joins are harmless because both tests and maxima are idempotent. At the root all future parameters are $-1$. Backtracking recovers scores and heights, because the future maximum at a creation leaf is precisely the maximum over its actual final neighbors. There are at most $(H+2)^{3k}$ states per node and $(H+2)^{O(k)}$ work per recurrence including all matching child states.
+
+It remains to find owners without explicit adjacency expansion. For each label class at each expression node create separate collection and distribution auxiliary vertices. A child class maps to a parent class by a zero-length collection arc upward and a zero-length distribution arc downward. At each singleton connect the original vertex to its collection node and its distribution node to the original vertex by zero arcs. At each join add a unit arc from the collection node of one child label to the distribution node of the other, in both directions between the two roles. A directed excursion from an original vertex to another original vertex travels upward in collection nodes, crosses one unit join arc, then downward in distribution nodes. Each such excursion is an actual graph edge, and every graph edge has such an excursion. In particular a path cannot switch from distribution to collection without visiting an original vertex. Original-to-original distances in this auxiliary digraph are exactly the original graph distances. It has $O(n+k\mathcal L)$ nodes and arcs. Run lexicographic multisource shortest paths there with initial distances $H-h_v$ at original vertices. Keys above $H$ can be ignored because every original target has its own source key at most $H$. Keys (distance, priority) have $O_\eps(\log(n+2))$ bits. A binary radix trie with handles supports updates and extraction in that many operations, so no logarithm of an arbitrarily long expression is hidden in the bound (assume an addressable input word RAM). This returns the correct owners without enumerating edges. Apply the last assertion of Lemma~\ref{lem:localobjective} to finish.
+\end{proof}
+For fixed $t$ or $k$ the respective bounds are near-linear in the supplied representation size. The algorithms optimize this particular score objective by standard dynamic programming on the descriptions. See, e.g., the work of Baghirova et al.~\cite{Baghirova} for related clique-width algorithmic techniques.
+
+\section{Dynamic interfaces and sketch lower bounds}\label{sec:omv}
+The preceding algorithms avoid reporting boundary sets of arbitrary components after arbitrary changes. An unrestricted reporter can encode online Boolean matrix-vector multiplication.
+
+Let a data structure preprocess a fixed graph $G$. A subgraph forest is maintained by links and cuts along edges of $G$. A query names one forest component $C$ and requests the distinct vertex set $\partial C=B_1^+(C)\cup B_1^-(C)$. A capped query with cap $K$ must return the entire set if its size is at most $K$, and otherwise $K+1$ distinct genuine boundary vertices. No graph edges are changed. Update and query charges below bound the total over a sequence by the sum of the respective charges and preprocessing, with no further initialization allowance. For a randomized structure we require bounded error over each input sequence. In the decision reduction one may take the sequence prescribed by the true answers up to the first error. The standard OMv conjecture~\cite{OMv} states that a Boolean $p\times p$ matrix followed by $p$ online Boolean vectors cannot have all products returned before the next vector in randomized $O(p^{3-\gamma})$ total time for any fixed $\gamma>0$ and bounded error.
+
+\begin{theorem}\label{th:omv}
+Assume OMv. There is no full or capped distinct-boundary reporter with $\twO(N^2)$ preprocessing on $N$-vertex graphs, amortized update time $O(N^{1-\gamma_1})$, and complete-report time $O(N^{2-\gamma_2})$ for fixed $\gamma_1,\gamma_2>0$, with bounded error for the sequence. In the capped case the structure must support a linear cap, with the bound applying to complete answers. It suffices to allow $K=4p+2$ on $N=5p+2$ vertices for every positive integer $p$. This holds even when the queried forest components are stars whose induced subgraphs have diameter at most two, with vertex transfers between two hubs. Furthermore, on sparse graphs with $N=\Theta(K^2)$, a capped reporter with $\twO(N+m)$ preprocessing, polylogarithmic update time and $\twO(K^{2-\gamma})$ query time for fixed $\gamma>0$ would refute OMv.
+\end{theorem}
+\begin{proof}
+Given the Boolean matrix $A\in\{0,1\}^{p\times p}$, construct hubs $a,b$ joined by an edge, $p$ column vertices $c_j$ adjacent to both hubs, $p$ row vertices $r_i$ adjacent to $b$, $p$ private leaves adjacent only to $a$, and $2p$ dummy vertices adjacent to both hubs. Add $c_jr_i$ exactly when $A_{ij}=1$. The graph has $N_0=5p+2$ vertices and $m_0=\|A\|_0+8p+1$ edges.
+
+The matrix part of the construction appears in Figure~\ref{fig:omv}. The hub edges ensure that every column is a boundary vertex regardless of which star owns it. Only the identities of the boundary rows carry information about the product.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+ \fill[sea!8,rounded corners=3pt] (-.67,-1.06) rectangle (3.0,2.16);
+ \fill[rust!5,rounded corners=3pt] (3.20,-1.06) rectangle (10.4,2.16);
+ \node[above,sea] at (1.15,2.16) {$C_z$};
+ \node[above,ink] at (6.80,2.16) {$V\setminus C_z$};
+ \node[highlight] (a) at (.05,1) {$a$};
+ \node[pt] (b) at (9.78,1) {$b$};
+ \node[highlight] (c1) at (2.24,1.65) {$c_1$};
+ \node[highlight] (c3) at (2.24,.38) {$c_3$};
+ \node[pt] (c2) at (4.28,1.05) {$c_2$};
+ \node[pt,fill=rust!20,draw=rust] (r1) at (7.3,1.65) {$r_1$};
+ \node[pt] (r2) at (7.3,1.03) {$r_2$};
+ \node[pt,fill=rust!20,draw=rust] (r3) at (7.3,.38) {$r_3$};
+ \node[claim,font=\small,minimum height=4.2mm] (p) at (1.27,-.55) {3 leaves};
+ \node[claim,font=\small,minimum height=4.2mm] (d) at (6.7,-.55) {6 dummies};
+ \foreach \u/\v in {a/c1,a/c3,a/p,b/r1,b/r2,b/r3,b/d} {\draw[ink,thick] (\u)--(\v);}
+ \draw[ink,thick] (c2.south)--(4.28,-.045)--(8.22,-.045)--(b.south west);
+ \foreach \u/\v in {c1/r1,c3/r3} {\draw[rust,line width=1.3pt] (\u)--(\v);}
+ \foreach \v in {r1,r2}{\draw[ink,dashed] (c2)--(\v);}
+\end{tikzpicture}
+\caption{The reporting reduction for $z=(1,0,1)$. The four matrix edges are the two heavy edges and two dashed edges. Exactly $r_1,r_3$ touch active columns. The drawing groups private leaves and dummy vertices and omits the hub edge and the cross-cell edges from the hubs to columns and dummies. All those omitted edges are present in the graph.}\label{fig:omv}
+\end{figure}
+
+For an online vector $z$, let $C_z$ comprise $a$, its private leaves, and those $c_j$ with $z_j=1$. Put all other vertices in the complementary cell. Maintain the two corresponding hub stars as forest components. A change of vector moves at most $p$ leaves between the stars by at most $2p$ links and cuts. Each component is connected and has induced diameter at most two. Let $R_z=\{r_i:(Az)_i=1\}$. The internal boundary of $C_z$ consists of $a$ and its active columns. The exterior boundary consists of $b$, inactive columns, all dummy vertices and $R_z$. Consequently
+\[
+ \partial C_z=\{a,b\}\cup\{c_j:1\le j\le p\}\cup\{d_j:1\le j\le2p\}\cup R_z,
+ \qquad |\partial C_z|=3p+2+|R_z|.
+\]
+One exact report, including one with cap $K=4p+2$, recovers the product by inspecting row IDs. Preprocessing and initial forest setup, $O(p^2)$ forest updates, $p$ queries and $O(p^2)$ total decoding would give $\twO(p^2)+O(p^{3-\gamma_1}+p^{3-\gamma_2})$, contradicting OMv. Whole-sequence bounded error is sufficient. For any prescribed cap function uniformly bounded below by a positive constant times $N$, one may add a sufficiently large constant multiple of $p$ permanent private leaves of $b$, leaving the boundary unchanged and ensuring the cap is at least $4p+2$. For a per-query guarantee on fixed sequences, run independent copies and take a majority on the decoded row bits. Logarithmically many copies suffice for a union bound over all output bits.
+
+For the sparse version add $p^2$ permanent leaves adjacent only to $b$. This gives $N=p^2+5p+2$ and $m=O(N)$ without altering any queried boundary. The total initial setup, number of links and cuts, vertex transfers, and total output size over the sequence are $O(N)$. With the stated cap and hypothesized times, the total would be $\twO(p^2+p^{3-\gamma})$, again contradicting OMv (take a smaller exponent saving if necessary). This also rules out a general reporter with total $\twO(N+m+U+Z)$ work over the sequence, for $U$ forest updates and $Z$ reported vertices, or more generally $O(N^{3/2-\gamma})$ total time for these sparse sequences. The conditional exponent bound here is restricted to $N=\Theta(K^2)$ and to the specified update and preprocessing regime.
+\end{proof}
+\begin{corollary}\label{cor:sampling}
+Under OMv, a structure with $\twO(N^2)$ preprocessing cannot support both amortized forest updates and fresh uniform sampling from $\partial C$ in $O(N^{1-\gamma})$ time for fixed $\gamma>0$. The result also holds for genuine samples giving each boundary vertex conditional probability at least $c/|\partial C|$ for a fixed $c>0$, given the entire previous transcript and current state.
+\end{corollary}
+\begin{proof}
+Use the two-hub construction of Theorem~\ref{th:omv} without padding. At each vector take $\lceil (4p+2)c^{-1}\log(6p^2)\rceil$ samples, where $c=1$ for fresh uniform samples. The probability of missing any genuine row vertex is at most $1/(6p^2)$, by multiplying conditional failure probabilities. Union-bound over all row/round pairs. No absent row is reported. Thus $O(p^2\log p)$ samples and $O(p^2)$ updates suffice to solve OMv with bounded error and truly subcubic total time.
+\end{proof}
+\paragraph{Scope of the barrier.} The construction allows arbitrary forest updates. A potential-improving algorithm may never issue these queries. Indeed the two stars admit root heights one and leaf scores zero throughout transfers, including the intermediate cut state, so their total potential can remain constant. This numerical compatibility does not assert that these arbitrary star assignments arise under one fixed global shifted-score tie order. The queries are on bad cells because $|C_z|\le2p+1$ while $|\partial C_z|\ge3p+2$. The reduction does not prove hardness of finding a good static partition, or of an oracle restricted to a particular legal trajectory. The construction also allows approximate counts and samples with a weaker error criterion. With $b_0=3p+2$ the true boundary size lies in $[b_0,b_0+p]$. The constant estimate $2b_0(b_0+p)/(2b_0+p)$ has worst-case relative error at most $p/(7p+4)<1/7$. A uniform sample restricted to the known $b_0$ boundary vertices has total-variation error at most $p/(4p+2)<1/4$, yet never returns a row vertex. This demonstrates why Corollary~\ref{cor:sampling} requires a pointwise conditional lower bound. It leaves room for weaker interfaces that only find enough compatible witnesses or approximate the boundary of the current bad cell.
+
+\subsection{A Boolean threshold decision is already conditionally hard}
+A single bit cannot list all positive rows at once. Padding first puts the difference between boundary and cell size at exactly two. An individual probe then changes that difference by either one or two, exposing its row bit.
+\begin{theorem}\label{th:decision}
+Assume OMv. A dynamic structure preprocessing an $N$-vertex graph in $\twO(N^2)$ time, supporting arbitrary single-vertex transfers between two cells, and deciding exactly whether $b_1(C)\le |C|$, cannot have both amortized update and query time $O(N^{1-\gamma})$ for any fixed $\gamma>0$. Both maintained cells may be required to have strong diameter at most two throughout. On sparse $N$-vertex graphs with $\twO(N)$ preprocessing, both times $O(N^{1/2-\gamma})$ are likewise impossible. The error guarantee is for the online sequence, with bounded error and logarithmic amplification permitted.
+\end{theorem}
+\begin{proof}
+Given a Boolean $p\times p$ matrix, make columns $c_j$, rows $r_i$, probes $p_i$, one private probe $p_*$ and private row $r_*$, hubs $a,b$, and $T=8p+8$ padding vertices. Put in the matrix edges $c_jr_i$ and the probe edges $p_ir_i,p_*r_*$. Join both hubs to every column, probe and padding vertex. Join $b$ to all rows and join the hubs. All rows and $b$ remain outside the queried cell $C$, which contains $a$ and a chosen set of movable vertices. Both cells have spanning stars. The graph has $11p+12$ vertices.
+Let $k$ count chosen columns and ordinary probes, $t$ chosen padding vertices, $\chi$ indicate the private probe, and $z$ count the ordinary rows with a selected column or probe neighbor. Direct counting gives
+\[
+ |C|=1+k+t+\chi,\quad b_1(C)=2p+T+2-k-t+z,
+ \quad D=b_1(C)-|C|=2p+T+1-2(k+t)+z-\chi.
+\]
+Selecting padding decreases $D$ by two. Selecting the private probe decreases it by one. An ordinary probe decreases it by two if its row is already covered, and by one otherwise.
+For an online vector select its one-columns, with all probes and padding inactive. Then $D=A$ with $T+1\le A\le T+3p+1<2T$. Select padding vertices one by one until the first true answer $D\le0$. At this point $D\in\{0,-1\}$. Remove one padding vertex to make $D\in\{2,1\}$ and select the private probe. If the predicate is false, $D=1$, so remove the private probe to get $D=2$. If it is true, $D=0$, so remove one more padding vertex to get $D=2$, retaining the private probe. The first crossing uses at least two padding vertices. This calibration costs $O(p)$ operations and does not need to know $z$.
+Now select ordinary probe $p_i$, query, and remove it, for each $i$. The answer is true exactly for a covered row, hence returns the corresponding product bit. Resetting the cell for the next vector also costs $O(p)$. With per-query error on fixed inputs, amplify each decision using independent copies. For fixed matrix and vectors the sequence followed with correct replies is fixed. The event of a first wrong answer at step $j$ is contained in the error event at step $j$ on that fixed sequence, so a union bound suffices even for the calibration step. Over all vectors this uses $O(p^2)$ operations after preprocessing, contradicting OMv under the stated bounds. To obtain the sparse version, add $p^2$ permanent leaves of $b$. They never enter $N[C]$ and do not change the answers or the two diameter bounds. The new size is $N=\Theta(p^2)$ and the input has $O(N)$ edges. The hypothetical sparse times again give a truly subcubic algorithm.
+\end{proof}
+The distinguishing defect is one vertex. A constant-gap predicate could give the same answer in both cases.
+
+\subsection{A compact deterministic capped reporter}
+We use two established primitives. The vertex-connectivity certificate of Nagamochi and Ibaraki~\cite[Theorems 2.1 and 3.1]{NI} gives in $O(n+m)$ time a spanning subgraph $H_K\subseteq G$ with at most $K(n-1)$ edges. In their local-connectivity convention adjacent vertices have connectivity $n-1$. Thus for any omitted original edge $uv$, its endpoints have connectivity at least $K$ in $H_K$ (here $K<n$), and cannot be separated by deleting fewer than $K$ other vertices. Replacing omitted edges on paths in $G-X$ by paths in $H_K-X$ shows that the components of these graphs agree for every $|X|<K$. The particular forest ordering in the certificate is essential for this vertex-failure guarantee. Henzinger, Kosinas, M\"unk and R\"acke~\cite[Lemmas 7--8]{HKMR} give a dynamic cutset structure supporting edge insertions/deletions in a graph, links/cuts in a user-controlled subforest, and retrieval of an edge leaving a specified forest component (or certification that none exists). The deterministic amortized cost is $O(\log^4(n+2))$ per operation, using dynamic minimum spanning forest~\cite{HDLT}. The representation uses soft-linear space in the graph and forest size. We invoke these published results as black boxes.
+\begin{theorem}\label{th:capped}
+Fix $1\le K<n$. For a fixed simple $n$-vertex, $m$-edge graph and a user-controlled forest of valid graph edges, there is a deterministic capped boundary reporter with preprocessing time $O(n+m+[n+\min\{m,nK\}]\log^4(n+2))$, retained space $\twO(n+\min\{m,nK\})$ words, amortized update time $O(\log^4(n+2))$, and amortized query time $O((1+K^2)\log^4(n+2))$. When the total boundary has at most $K$ vertices, it returns the entire boundary and every crossing edge, otherwise it returns $K+1$ distinct boundary vertices with crossing-edge witnesses. Endpoint sides are reported in either case. Future links are promised original graph edges. Validation of unpromised links would require separate access to the original graph.
+\end{theorem}
+\begin{proof}
+Write $\partial_H C$ for the two-sided vertex boundary in a spanning subgraph $H$. If the external boundary of $C$ in $H_K$ has fewer than $K$ vertices, deleting it separates $C$ from all remaining outside vertices. Component preservation implies that the external boundary is exact in $G$. Applying the same reasoning to the complement proves the internal version. If $|\partial_{H_K} C|\le K$ and the cut is nonempty, both sides have fewer than $K$ boundary vertices, so both are exact. Empty cuts are preserved as well. Thus
+\[
+ \min\{K+1,|\partial_{H_K} C|\}=\min\{K+1,|\partial_G C|\},
+\]
+and whenever the left boundary has size at most $K$ it equals the original boundary as a set.
+Maintain the published cutset structure on $J=H_K\cup F$, with designated forest exactly the user forest $F$. A user link inserts its edge into $J$ if absent before linking. A cut removes its forest edge and then removes it from $J$ if it is not in $H_K$. Each update costs at most two primitive operations and dictionary work. $J$ has at most $n-1$ overlay edges outside the certificate. For an $F$-component $C$, no $F$-edge crosses $C$, so $\delta_J(C)=\delta_{H_K}(C)$, where $\delta_H(C)$ denotes the edge cut in $H$.
+
+During an atomic query repeatedly retrieve a crossing edge, record its endpoints with this edge as a witness, and temporarily delete the edge from $J$. Stop at an empty cut or on discovering at least $K+1$ distinct endpoints. Restore every deleted edge before returning. No deleted edge is in $F$, so the component remains fixed. An empty cut without reaching the threshold gives the exact boundary by the certificate property. In this case every original crossing edge $uv$ is present in $H_K$. Otherwise deleting $\partial_G C\setminus\{u,v\}$, of size at most $K-2$, leaves $uv$ crossing in $G$ and no crossing edge in $H_K$, violating component preservation. Thus exact crossing degrees can also be returned. In the other case choose $K+1$ of the genuine endpoints. Their sides can be tested by forest connectivity.
+
+Before the final successful retrieval all reported edges lie in a simple bipartite graph on at most $K$ discovered vertices and hence number at most $\lfloor K^2/4\rfloor$. One more success or an empty-cut query suffices. Restoration has the same cost. Initialization inserts the certificate and initial forest into the structure, paying the stated preprocessing. The retained representation contains only the certificate, overlay, dictionaries and cutset data, giving the space bound. Every step is deterministic and the proof permits adaptive queries.
+\end{proof}
+On the sparse parameter slice $n=\Theta(K^2)$ of Theorem~\ref{th:omv}, the exponent two in this query bound is optimal under OMv, up to subpolynomial factors, for the weaker vertex-report output, when preprocessing is near-linear and updates are polylogarithmic. For the stronger output requiring all crossing edges in a complete answer, a bipartite cut on $K$ boundary vertices may itself contain $\lfloor K^2/4\rfloor$ edges. This output-size observation does not give a lower bound for returning only one witness per vertex.
+\begin{proposition}\label{prop:capped-space}
+Let $n$ be even and $2\le K\le n/4$. Any retained representation that answers capped boundary queries without access to the original graph needs $\Omega(nK\log(n/K))$ bits. The bound applies even to graphs with $\Theta(nK)$ edges and an empty forest, and to randomized representations with a constant probability of correctness for the entire designated query sequence.
+\end{proposition}
+\begin{proof}
+Fix two labeled sets of $n/2$ vertices. Independently give each left vertex exactly $K-1$ right neighbors. Query its singleton in the empty forest. The boundary has exactly $K$ vertices and the complete answer determines its neighbor set. Thus the sequence of left-singleton queries distinguishes all $M=\binom{n/2}{K-1}^{n/2}$ graphs. A deterministic representation needs at least $\log_2 M=\Omega(nK\log(n/K))$ bits. For randomized representations, averaging over this family fixes a complete random tape, including query coins, successful on a constant fraction of the graphs. The same argument distinguishes those graphs.
+\end{proof}
+
+\subsection{Quadratic space for simultaneous threshold sketches}
+The hardness source is the neighborhood-profile theorem of Chierichetti et al.~\cite[Theorem 10]{CGKPTT}, based in turn on itemset-frequency lower bounds. Taking their query-set size proportional to the left-side size $a$ and a sufficiently small fixed error gives bipartite graphs $H$ with $b=\Theta(a)$ right vertices, for which simultaneous additive estimation of $|N_H(S)|$ requires $\Omega(a^2)$ bits, even on fixed-cardinality left-side queries. Choose $e_0>0$ so that the deterministic lower bound holds at additive error $2e_0 b$. There is a family of $2^{\Omega(a^2)}$ profiles pairwise separated by more than $2e_0 b$ in maximum absolute difference over the query sets. Otherwise the index of a nearest profile in a maximal separated family would be a shorter deterministic sketch at error $2e_0 b$. One answer function at error $e_0 b$ can represent at most one member of this family. This also proves the simultaneous randomized bound. Fix a complete random tape successful on a constant fraction of the separated family by averaging, then count its distinct stored strings. For a direct check of the constant-error case, take $b$ right vertices and $a=3b$ left vertices in three groups of $b$. Each first-group vertex encodes a binary word of length $b$ by its neighborhood. Choose words from a fixed code of minimum distance at least $b/4$ and size $2^{\Omega(b)}$, obtained greedily by deleting Hamming balls of radius $\lceil b/4\rceil-1$ (each has size at most $2^{H_2(1/4)b}$, with $H_2$ binary entropy). The second group consists of singleton probes, one per right vertex, and the third group is isolated. For two different matrices choose a differing row with words $U,V$, interchanging the matrices if necessary so that $|U\setminus V|\ge b/8$. Query the row and the probes of $V$, padding with isolated vertices to size $b+1$. The two neighborhood counts differ by $|U\setminus V|$. Hence $e_0=1/32$ suffices for this family. This elementary specialization of the neighborhood lower bound also fixes the ratio of the two side sizes.
+
+We reduce this established bound to two threshold problems. In both results a stored answer function must be correct on all promised queries simultaneously. Access to the original graph is not free.
+\begin{theorem}\label{th:external-sketch}
+For every fixed $0<\alpha<1$, some fixed sufficiently small $\delta>0$ with $\beta=\alpha+\delta<1$ has the following property. A sketch on $N$ vertices simultaneously distinguishing $b_1(C)\le\alpha|C|$ from $b_1(C)\ge\beta|C|$ needs $\Omega(N^2)$ bits, even for a query family in which both $C$ and its complement induce subgraphs of diameter at most two. The same holds for randomized sketches with a constant probability of simultaneous correctness.
+\end{theorem}
+\begin{proof}
+Take a hard bipartite graph with sides of sizes $a,b$. Add hubs $u,v$ and their edge, $T=\lceil2(a+b+1)/\alpha\rceil$ padding vertices, edges from each left or padding vertex to both hubs, and edges from each right vertex to $v$. Given $S$ on the left, let $s=|S|$, $z=|N_H(S)|$, and query $C_t=\{u\}\cup S\cup P_t$, with $P_t$ the first $t$ padding vertices. The two sides have spanning stars and
+\[
+ c_t=|C_t|=1+s+t,\qquad b_1(C_t)=a+T+1-s-t+z.
+\]
+Let $F_\gamma(t)=(1+\gamma)(s+t)+\gamma-a-T-1$. The answer must be NO at $t=0$ and YES at $t=T$. Take the first YES index $t_0$, with no monotonicity assumption on ambiguous answers. The preceding NO and this YES imply
+\[
+ F_\alpha(t_0-1)<z<F_\beta(t_0).
+\]
+The interval width is $\delta(1+s+t_0)+(1+\alpha)\le\delta(1+a+T)+2$. Because $T=O_\alpha(a+b)$ and $b=\Theta(a)$, a sufficiently small fixed $\delta$ makes the midpoint an additive $e_0 b$ estimate for all sufficiently large sizes. The graph has $N=\Theta_\alpha(a)$ vertices. The neighborhood-profile lower bound applies. The same reduction transfers the simultaneous-success event for randomized sketches.
+\end{proof}
+\begin{theorem}\label{th:balanced-sketch}
+For every fixed $0<\alpha<1$, there is a fixed sufficiently small $\delta>0$, $\beta=\alpha+\delta<1$, such that a sketch simultaneously distinguishing $f(C)\le\alpha\min\{|C|,N-|C|\}$ from $f(C)\ge\beta\min\{|C|,N-|C|\}$ requires $\Omega(N^2)$ bits. The query cells and their complements can be required to have strong diameters at most four and six, respectively. Randomized sketches with a constant probability of simultaneous correctness satisfy the same lower bound.
+\end{theorem}
+\begin{proof}
+Start with the hard bipartite graph as above and hubs $u,v$ joined by an edge, with each left vertex adjacent to both hubs and each right vertex adjacent to $v$. Let $T=a+b+2$ and $\ell=\lceil4/\alpha\rceil$. Add $T$ disjoint branches of $\ell$ vertices each, where a branch comprises the two internal vertices $x_j,y_j$ of a path $u-x_j-y_j-v$ and $\ell-2$ leaves adjacent to $x_j$. Add $2+a+b+\ell T$ private leaves of $v$. They always remain outside the query. Thus $N=2(2+a+b+\ell T)=\Theta_\alpha(a)$. Query $C_t=\{u\}\cup S\cup\bigcup_{j\le t}P_j$, taking whole branches $P_j$. The first side has radius at most two from $u$, the second radius at most three from $v$, and $|C_t|\le N/2$. Each left vertex contributes one boundary vertex, as does each branch (its $y_j$ if inside and $x_j$ if outside). Both hubs and the covered right vertices contribute, and the private leaves contribute none. Consequently
+\[
+ c_t=1+s+\ell t,\qquad f(C_t)=A+z,\quad A=a+T+2.
+\]
+The answer is forced NO at $t=0$ and YES at $t=T$ since $f(C_T)\le2T$ and $\alpha c_T\ge4T$. The first YES index $t_0$ gives
+\[
+ \alpha(1+s+\ell(t_0-1))-A<z<\beta(1+s+\ell t_0)-A.
+\]
+Its width is $\delta c_{t_0}+\alpha\ell\le\delta(1+a+\ell T)+5$. As before, sufficiently small constant $\delta$ gives additive error $e_0 b$, proving the claim.
+\end{proof}
+Both theorems require sufficiently close fixed thresholds and simultaneous accuracy. Larger gaps and individual randomized queries are separate questions. They do not imply a decomposition-time lower bound. In particular Theorem~\ref{th:balanced-sketch} excludes near-linear-size encodings of unweighted spanning subgraphs $H\subseteq G$ preserving every balanced threshold in the sense that $f_H(C)\le\alpha\min\{|C|,N-|C|\}$ implies $f_G(C)<\beta\min\{|C|,N-|C|\}$, since $f_H(C)\le f_G(C)$. This statement does not exclude a guarantee required only for cells connected in $H$, since an arbitrary subgraph might disconnect the query cells of the hard family.
+
+\section{Execution-sensitive deterministic construction}\label{sec:forest-compiler}
+The previous section identifies barriers to general dynamic boundary primitives. We give a more specialized implementation of a rooted-forest repair algorithm. It accounts for the work actually spent on ownership changes instead of demanding an unrestricted output-sensitive distinct-boundary reporter. The execution-dependent quantities in the next theorem need not be near-linear on arbitrary graphs.
+
+For a rooted forest of original edges, each component is a mathematical cell. A transaction may split one tree into two, shift the scores in one component uniformly, or join two components by a forest edge. Let $\mathcal S$ be the sum, over actual splitting operations, of the degree-volume $w(X)=\sum_{v\in X}(1+\deg_G(v))$ outside the largest-volume output piece (for a binary split, the smaller volume). A protected multiway split, defined below, is counted once. For the actual binary splits and merges used by the implementation, let
+\[
+ \Lambda=\sum_{(A,B)}\min\{|\delta_G(A)|,|\delta_G(B)|\},
+\]
+where $A,B$ are the two output pieces of a binary split or the two input pieces of a merge.
+\begin{theorem}\label{th:forest-execution}
+For every fixed rational $0<\eps\le1$, there is a deterministic algorithm constructing a connected partition with $f(C)\le\eps|C|$ and
+\[
+ \diam(G[C])\le4200\eps^{-1}\log(1+\eps|C|).
+\]
+Its time is $\twO_\eps(n+m+\Lambda)$ and space $\twO(n+m)$. On the same mathematical trajectory it also satisfies the bound $\twO_\eps(n+m+\mathcal S)$. Neither parameter is asserted to admit a universal near-linear bound.
+\end{theorem}
+
+\subsection{Rooted-forest moves and their numerical guards}
+We first explain how to move a subtree without creating a negative score. We then bound the number of score changes and finally the cost of maintaining the edges between cells. The forest supplies the paths to the roots.
+Choose a power of two $\theta$ with $\eps/32<\theta\le\eps/16$, set $\eta=\theta/64$, $q=1+\eta$, and use $p_j,c(h),P(h),\bar p_j,\bar P(h)$ and the rounded recurrence of Section~\ref{sec:local}. Write $\bar c(h)=\sum_{j<h}\bar p_j$. In a cell with root $r$ and height $h$, use integer scores $S(x)=h-d_F(r,x)\ge0$. Initially every vertex is a singleton root of height zero. Only mathematical roots pay a penalty, and the proof potential is
+\[
+ \Phi=\sum_x S(x)-\sum_{r\text{ root}}c(h_r).
+\]
+A crossing edge with score difference greater than one is inconsistent. Orient it from $x$ of larger score to $y$ of smaller score, and graft the rooted subtree at $y$ below $x$, deleting the donor root penalty if the entire donor is transferred. All moved scores increase by the integer $S(x)-1-S(y)\ge1$. The gain in $\Phi$ pays at least the subtree size.
+
+A raise of a cell of size $s$ and height $h$ uses $k$ distinct external witnesses $y$ with original edges $xy$ to the cell and $S(y)\le S(x)+1$. Its guard is
+\begin{equation}\label{eq:forest-raise}
+ 4s+2k>q\bar P(h).
+\end{equation}
+Raise every old score in the cell by four, then process the witness edges. Skip a witness if it is already captured, otherwise graft its current subtree below its old inside endpoint. Each newly transferred vertex gains at least two, and no initially outside vertex is captured twice. If $t\ge k$ vertices are captured, the potential gain is at least $4s+2t-P(h)\ge\eta(s+t)$. This pays the enumeration of the old cell, the supplied witnesses and all captured vertices. We will use all distinct external witnesses when raising. The guard is tested on their count before their enumeration.
+
+A D1 decrease has $h\ge1$ and guard $s\le(1-2\eta)\bar p_{h-1}$. A D4 decrease has $h\ge4$, $k$ distinct internal witnesses $x$ with edges $xy$ to originally outside vertices satisfying $S(y)\ge S(x)-1$, and guard
+\begin{equation}\label{eq:forest-d4}
+ 4s-2k\le(1-2\eta)\bar P(h-4).
+\end{equation}
+We describe protected decreases, which avoid breaking the low-score fringe into individual vertices. For a decrease of amount $a\in\{1,4\}$ choose an antichain of proper old rooted subtrees $T_i$ with old root score $t_i$. Let $k_i$ be the number of supplied witnesses in $T_i$ ($k_i=0$ for D1). A subtree is affordable when $\bar c(t_i)\le |T_i|$ for D1 or $\bar c(t_i)\le4|T_i|-2k_i$ for D4. Compute subtree sizes and witness counts in a bottom-up traversal, then select the first affordable subtree along each downward branch. Every legal decrease has $h>a$. At height one the D1 bound is less than one, and at height four the D4 right-hand side is less than two while $4s-2k\ge2$. Every subtree rooted at score $a$ is affordable because $\bar c(1)=1/64$ and $\bar c(4)<1$. Thus the selected disjoint subtrees cover the entire fringe of scores below $a$ (indeed also score $a$).
+
+Figure~\ref{fig:shift} gives the cutoff in a concrete path. A protected subtree spends its own score-loss allowance on a new root penalty.
+
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \yy/\name/\first/\last in {0/Before/8192/123,-1.23/After/8191/122}{
+\node[anchor=east,key] at (-.68,\yy) {\name};
+\draw[ink,thick] (0,\yy)--(4.5,\yy);
+\draw[sea,very thick] (6.6,\yy)--(10.15,\yy);
+\foreach \x/\t in {0/\first,2.1/\cdots,4.5/\last}{\node[claim,fill=white,minimum height=5.8mm] at (\x,\yy) {$\t$};}
+\foreach \x/\t in {6.6/122,8.38/\cdots,10.15/0}{\node[claim,draw=sea,minimum height=5.8mm] at (\x,\yy) {$\t$};}}
+\draw[ink,thick] (4.94,0)--(6.16,0);
+\draw[rust,thick,dashed] (5.55,.45)--(5.55,-.49);
+\node[key,above] at (2.15,.36) {prefix};
+\node[key,above] at (8.4,.36) {protected suffix};
+\node[key,text=rust] at (5.55,-1.23) {cut};
+\end{tikzpicture}
+\caption{An example of a legal D1 move on an isolated path at $\eps=1$, $\theta=1/16$. The initial scores of this example run from $8192$ down to $0$. The rounded recurrence gives $\bar c(122)<123$ and $\bar c(123)>124$. Since subsequent increments exceed one, the first affordable suffix starts at score 122. The prefix alone loses one unit per vertex. This illustrates a legal state without assuming that initialization reaches it.}\label{fig:shift}
+\end{figure}
+
+Detach the selected subtrees and promote their roots with unchanged scores. Lower the original-root prefix by $a$, keeping all its scores nonnegative. For D4, process the original witness edges. If the current score of $x$ is at least its old score minus two, skip it, otherwise graft its current subtree below $y$. Any unfinished witness is in the surviving original-root prefix, because protected vertices were not lowered and every previous graft has already raised the entire transferred subtree by at least two relative to its lowered baseline. Its outside endpoint is still outside this prefix and has its old score. This ensures legality and acyclicity, even if the original root itself is later captured. Each old vertex moves at most once in the graft stage. The combined cost in lost score plus added root penalties is at most $s$ for D1. For D4 it is at most $4s-2k$. Indeed, if $U$ is the remaining prefix, its score loss is at most $4|U|-2(k-\sum_i k_i)$, and the affordable promoted-root penalties sum to at most $\sum_i(4|T_i|-2k_i)$. Capturing an old root can only increase the penalty saving. Therefore
+\begin{align*}
+ \Delta\Phi_{\mathrm{D1}}&\ge p_{h-1}-s\ge\eta p_{h-1},\\
+ \Delta\Phi_{\mathrm{D4}}&\ge P(h-4)-(4s-2k)\ge\eta P(h-4),
+\end{align*}
+using $(1-2\eta)q\le1-\eta$. In this accounting $U$ denotes the prefix just after detachment, including all of its vertices subsequently grafted out. These gains are at least $\eta s$ and $2\eta s$, respectively. All operations use $O(s+k)$ elementary tree work for a decrease, without scanning graph adjacency.
+
+For the schedule we use two numerical facts. If D1 is not eligible, $k_0=\lfloor\eps s/16\rfloor+1$ compatible external witnesses imply a legal raise. Indeed, for $h\ge1$, put $A=q+q^2+q^3+q^4$. Iterating the rounded recurrence and using $\bar p_{j+1}\le q\bar p_j+q/64$,
+\[
+ q\bar P(h)\le qA\bar p_{h-1}+q^2(A-4)/\theta
+ <(4+40\eta)s+1/5,
+\]
+where $qA/(1-2\eta)\le4+40\eta$ and $q^2(A-4)/\theta<1/5$ for $\eta\le1/1024$. At $h=0$ a mass-only raise is legal. Since $2k_0\ge\eps s/16+1>40\eta s+1/5$, the external guard follows. If a mass-only raise is not eligible then $h\ge4$, and the identity $P(h)=q^4P(h-4)+4(q^4-1)/\theta$, together with $4s\le q\bar P(h)\le q^2P(h)$, gives
+\[
+ 4s-(1-2\eta)\bar P(h-4)\le32\eta s+1/4<2k_0.
+\]
+Here $(1-2\eta)q^{-6}\ge1-8\eta$ and $1-q^{-4}\le4\eta$. Thus $k_0$ compatible internal witnesses imply a legal D4.
+
+At every completed mathematical move use the following deterministic priorities (all fixed orders use original vertex and edge identifiers independently of auxiliary cell names).
+\begin{enumerate}[nosep]
+ \item If an inconsistent crossing edge exists, repair it.
+ \item Otherwise if a D1-eligible cell exists, test~\eqref{eq:forest-raise} using its entire external boundary count. Raise with all those witnesses if the guard holds, and perform protected D1 otherwise.
+ \item Otherwise stop if all cells are good. If not, select a bad cell and test the all-external-witness raise guard. If it holds, raise. If it fails, use $k_0$ internal witnesses for protected D4.
+\end{enumerate}
+To justify Step 3, observe that repair exhaustion makes all witnesses compatible. D1 exhaustion and failure of the all-external guard imply fewer than $k_0$ external witnesses. Since $f(C)>\eps s$ and $2(k_0-1)\le\eps s/8$, there are at least $k_0$ internal ones. The mass-only raise guard also fails, so the second numerical fact applies. The scalar guards are checked before witness enumeration.
+
+At every physical substep all scores lie in $[0,H]$, where $H=\lceil\log_q(1+4\theta n)\rceil$. Indeed a raise has $4s+2k\le4n$, and its guard implies $p_{h+3}<4n$. Grafts use existing scores minus one, decreases lower scores, and promotions keep scores. At completed moves $0\le\Phi\le nH$ since it increases from zero and all penalties are nonnegative. Here $W_f$ denotes the sum of the sizes of the scanned or transferred trees and prefixes, plus witness counts and one unit per move. In a raise, $4s+2k>q\bar P(h)\ge qP(h)$ and $t\ge k$ give a gain at least $\eta(4s+2t)/q$. In a decrease the whole old tree is charged once and each prefix vertex is transferred at most once. A repair charges just the transferred subtree. The total elementary forest work $W_f$ is therefore $O(nH/\eta)$, including constant bookkeeping per move and the supplied witnesses. Termination follows. At a terminal cell $f(C)\le\eps s$, and either $h=0$ or ineligibility of D1 yields $q^h<1+\theta s/(1-2\eta)\le1+\eps s$. The rooted tree gives diameter at most $2h\le(4200/\eps)\log(1+\eps s)$.
+
+\subsection{Persistent component identifiers and cut-only accounting}
+It remains to implement the schedule without repeated scans of dense adjacency lists. A component has a persistent auxiliary name $C$, a root pointer, a size, a degree-volume, and an integer offset $o_C$. Write $S(x)=o_C+\sigma(x)$ for $x\in C$. A uniform score shift changes the offset only. At a split without score change one child keeps the old name and offset, and the other receives a new name with the same offset. At a merge without score change one name and its offset survive. Raw values on the other component are rebased to preserve actual scores. There is no scan of all vertices solely to rename a component. Actual scores are maintained in the already charged forest work, and raw values are computed from actual scores and root metadata on demand. Root queries can follow parent pointers of length at most $H$. Auxiliary substeps may have temporary roots, but the potential comparisons are made only on completed mathematical moves. A graft compiles into a split if needed, uniform positive shift and merge. A protected decrease first detaches the protected pieces, shifts its prefix negatively, then executes the witness grafts. Thus offsets and all keys have $O_\eps(\log(n+2))$ bits.
+
+For each cell $C$ and boundary vertex $v$, maintain a dictionary entry $(C,v)$ containing relevant crossing-edge references. Each crossing edge $xy$ with distinct owners $A,B$ contributes the four entries $(A,x),(A,y),(B,x),(B,y)$. Nonempty entries give the exact distinct internal and external boundary counts and a witness edge, in $\twO(n+m)$ space. For each unordered adjacent pair of cells $A,B$ (with a fixed orientation) store the minimum and maximum of $\sigma(x)-\sigma(y)$ over edges between them, with attaining edge identifiers. There is an inconsistent edge exactly when the maximum plus $o_A-o_B$ exceeds one or the minimum plus $o_A-o_B$ is less than minus one. Store violating extrema in a heap, with smallest immutable attaining edge identifier in a tie. Its least candidate specifies an ID-independent valid repair. Worklists for the scalar guards are refreshed on affected count, height and size changes.
+
+A uniform shift of $C$ requires only $\twO(a(C))$ work, where $a(C)$ is the number of distinct adjacent cells, since raw pair keys remain unchanged. When a component is renamed at a split or merge with scores unchanged, only edges in the cut of the renamed side require processing, since its internal edges stay internal and disjoint edges stay unchanged. Process this cut as an atomic dictionary transaction. Use cached old signatures, remove the old affected entries, install the final signatures, and refresh representatives and guard worklists. This includes edges between pieces separated during a split. Let $L$ be the sum of cut sizes of renamed sides. Boundary and pair-record work not caused by uniform shifts is $\twO(n+m+W_f+L)$.
+
+Keep one actual representative edge for every nonempty adjacent pair as long as both its endpoint IDs remain unchanged. Its lifetime ends if an endpoint is renamed or the pair vanishes. Then choose a new edge from the final pair dictionary if needed. The raw endpoint values are constant throughout a lifetime. There are at most $J=m+2L$ lifetimes. Initially there are at most $m$ pairs. Each processed edge can account for one replacement in its old pair and one creation in its new pair. Actual scores during a lifetime lie between zero and $H$. Thus the total positive score variation of either representative endpoint is at most $H$ plus its negative variation. Summing over representatives gives
+\[
+ \sum_{\text{positive shifts }(C,d)} d\,a(C)\le2HJ+Z,
+ \qquad Z=\sum_{\text{negative shifts }(C,d)} |d|a(C).
+\]
+All shifts are nonzero integers. Pair scans cost $\twO(H(m+L)+Z)$, including every negative baseline and later positive witness graft of a decrease. This accounting deliberately does not substitute net score change for gross variation.
+
+Every negative shift was preceded by failure of the all-external raise guard. For the old cell,
+\[
+ a(C)\le b_1(C)\le\tfrac12q\bar P(h)\le\tfrac12q^2P(h).
+\]
+The geometric formula gives $p_{j+4}\le5q^4p_j$. Consequently $P(h)\le20q^4p_{h-1}$ for D1, and $P(h)\le5q^4P(h-4)$ for D4. Using the corresponding potential margins, in either case $a(C)\le11\Delta\Phi/\eta$. If $\ell$ protected subtrees are detached, the shifted prefix $U$ has $a(U)\le a(C)+\ell\le a(C)+s$. All its other neighbors were already old-cell neighbors. The negative shift has size at most four, and the witness grafts shift positively. Summing proves $Z\le44nH/\eta+O(W_f)$. The generic implementation cost is thus $\twO_\eps(n+m+L)$.
+
+\subsection{Choosing the smaller cut and charging split volume}
+Maintain two independent copies of the deterministic cutset structure used in Theorem~\ref{th:capped}, now on the full original graph with the same user-controlled forest. To report a full component cut repeatedly retrieve and temporarily delete leaving edges and restore them at the end. At a split, first install the forest cut in both copies. At a merge the two components are already separate. Start reporting the cuts of $A$ and $B$ in the two copies, alternating until one completes. The other partial report has at most one extra edge. Restore both graphs before the next forest mutation. Independence of the two copies is essential because an edge between $A$ and $B$ appears in both reports. The amortized charge is $\twO(1+\min\{|\delta_G(A)|,|\delta_G(B)|\})$. The alternation is by completed primitive operations. The aggregate amortized bound applies to the full sequence in each copy, even though an individual retrieval may take longer. Rename the fully reported smaller-cut side and retain the other name. This makes $L=\Lambda$, and the transaction overhead is paid by $W_f$. The space is soft-linear. The implementation gives the first bound of Theorem~\ref{th:forest-execution}.
+
+For the split-volume bound, compare on the same mathematical sequence with an auxiliary scheme that retains the larger degree-volume name at every binary split or merge. Let $W=n+2m$ and $\mathcal S_b$ sum the smaller degree-volume at binary splits. The entropy-like quantity $\sum_v w(v)\log w(C(v))$ is between zero and $W\log W$. A merge increases it by at least the smaller volume times $\log2$. A split into volumes $a\le b$ decreases it by $a\log((a+b)/a)+b\log((a+b)/b)\le a(\log W+1)$. Hence total smaller-side renamed volume is $O((W+\mathcal S_b)\log(W+2))$. The cut of a renamed component is at most its degree-volume, and the actual cut-adaptive policy chooses a cut no larger than that of the comparison policy. The deterministic mathematical tie rules are independent of these names. For each protected multiway split detach a largest-volume protected piece last if one is largest, otherwise detach protected pieces in fixed order. Each detached non-largest piece is then no larger than the remaining component containing a largest piece. If the last detached piece is largest, the last smaller side is the remaining prefix. This gives $\mathcal S_b=\mathcal S$. Therefore $\Lambda=O((W+\mathcal S)\log(W+2))$, yielding the second bound. This completes the proof of Theorem~\ref{th:forest-execution}.
+
+The forest potential controls the number of vertices processed. Total degree-volume and total cut size require separate estimates. No argument above bounds $\Lambda$ or $\mathcal S$ universally by $\twO(n+m)$. For bounded maximum degree, $\mathcal S=O((1+\Delta(G))W_f)$, recovering a near-linear special case. The remaining difficulty is to select or implement a legal trajectory with globally small cut exposure. The arbitrary-query lower bounds do not resolve that issue.
+
+\section{Cut-based partial assembly}\label{sec:cuts}
+The previous section suggests avoiding arbitrary exact boundary reporting. We give two constructive primitives that operate instead on a static closed-neighborhood cut function. Neither is asserted to generate a complete good partition from an arbitrary graph without its stated input certificate.
+\subsection{Connected positive-penalty closures}
+Recall $f(C)=b_1(C)+i_1(C)$. Form the indexed hypergraph with one hyperedge $N[v]$ for each $v\in V$, retaining duplicate neighborhoods as distinct hyperedges. Then $f(C)$ counts hyperedges meeting both $C$ and its complement. The index vertex belongs to one side and has a neighbor on the other. It follows that $f$ is symmetric, submodular and posimodular, in particular,
+\begin{equation}\label{eq:posimod}
+ f(A\setminus B)+f(B\setminus A)\le f(A)+f(B).
+\end{equation}
+Call a set $\lambda$-good if $f(C)\le\lambda|C|$, irrespective of connectivity.
+\begin{theorem}\label{th:closure}
+For a nonempty connected seed $S$, an allowed domain $B\supseteq S$, and fixed rational $0<\lambda\le1$, minimize
+\[
+ f(C)+\lambda|C|\quad\text{subject to } S\subseteq C\subseteq B.
+\]
+One optimum is computable in deterministic $(n+m)^{1+o(1)}$ time. Every optimum $C$ is connected and has
+\begin{equation}\label{eq:closdiam}
+ \max_{x\in C}d_{G[C]}(x,S)\le(6/\lambda)\log(1+\lambda|C|).
+\end{equation}
+Consequently $\diam(G[C])\le\diam(G[S])+(12/\lambda)\log(1+\lambda|C|)$. If $S$ is $\lambda$-good, so is $C$, and $|C|\le2|S|$. For a $\lambda$-good donor $A$ disjoint from $S$, $A\setminus C$ is $\lambda$-good. If $C$ is also good then $A\cup C$ is good.
+\end{theorem}
+\begin{proof}
+For each indexed hyperedge $e$ create a directed arc $e_{\rm in}\to e_{\rm out}$ of capacity one and arcs $v\to e_{\rm in}$, $e_{\rm out}\to v$ of sufficiently large capacity for every $v\in e$. Source-side original vertices represent $C$. This is the standard hypergraph cut encoding~\cite{Lawler}. Force $S$ to the source and $V\setminus B$ to the sink, and give each original vertex a capacity-$\lambda$ arc to the sink. An edge gadget costs one exactly when the hyperedge crosses the cut, upon minimizing over its two auxiliary vertices. Large capacities greater than $n+\lambda n$ enforce the constraints, and the network has $O(n+m)$ size. Scaling by the fixed denominator yields polynomially bounded integral capacities. Apply deterministic exact max-flow~\cite{Flow}.
+
+If a component $D$ of $G[C]$ misses $S$, deleting it cannot increase $f$. Labels in $C\setminus D$ have no neighbor in $D$, those in $D$ have no neighbor in $C\setminus D$, and labels outside $C$ can only lose selected neighbors. Deletion strictly reduces the mass term, a contradiction. Thus every minimizer is connected.
+
+For $D\subseteq C\setminus S$, optimality gives
+\begin{equation}\label{eq:delete}
+ \lambda|D|\le f(C\setminus D)-f(C)\le f(D).
+\end{equation}
+The upper bound follows from posimodularity. A more useful upper bound is the number of endpoints inside $C$ of edges crossing from $D$ to $C\setminus D$. An outside label cannot increase its contribution, and an inside label can increase only if it meets this internal cut. Let $L_j$ be the intrinsic distance-$j$ layer from $S$ inside $C$, $D_j=\bigcup_{k\ge j}L_k$, $a_j=|D_j|$, and $R$ the last nonempty layer. For $1\le j\le R$, the internal cut of $D_j$ has endpoints only in $L_{j-1}\cup L_j$. Thus $a_{j-1}-a_{j+1}\ge\lambda a_j\ge\lambda a_{j+1}$. This difference is also at least two, because both layers are nonempty. Averaging gives $a_{j-1}\ge(1+\lambda/2)a_{j+1}+1$. Iterating at odd $j$ and using $a_0=|C|$ gives $(1+\lambda/2)^{\lceil R/2\rceil}\le1+\lambda|C|/2$. With $\log(1+\lambda/2)\ge\lambda/3$, this proves~\eqref{eq:closdiam}. A path between two vertices may run to their nearest seed vertices and through $G[S]$.
+
+For a good seed, $f(C)+\lambda|C|\le f(S)+\lambda|S|\le2\lambda|S|\le2\lambda|C|$, which proves both claims. For subtraction, $C\setminus A$ is feasible, so $f(C\setminus A)\ge f(C)+\lambda|A\cap C|$. By~\eqref{eq:posimod}, $f(A\setminus C)\le f(A)-\lambda|A\cap C|\le\lambda|A\setminus C|$. For absorption, take $D=A\cap C$ in~\eqref{eq:delete} and apply submodularity to get $f(A\cup C)\le f(A)+f(C)-f(A\cap C)\le\lambda|A\cup C|$.
+\end{proof}
+The absorption claim extends to pairwise disjoint good donors $A_j$ missing $S$, by repeated submodularity and~\eqref{eq:delete}. If each connected donor meets $C$, their union with $C$ is connected, with diameter at most $\diam(G[C])+2\max_j\diam(G[A_j])$. Subtraction, in contrast, need not leave a connected set, nor need its separate components remain good. Repeated absorption has no established global diameter or amortized work bound. Theorem~\ref{th:closure} costs one flow for a supplied seed and does not give a fast algorithm for selecting many interacting seeds.
+
+\subsection{Completion from a surplus certificate}
+A residual block may have several possible destinations. We first distribute its charge fractionally among them. Each core reserves enough of its surplus for the two rounding losses, one from keeping short binary fractions and one from assigning a block to a single destination.
+\begin{theorem}\label{th:completion}
+Fix rational $0<\eps\le1$. Here good means $f(C)\le\eps|C|$. Suppose disjoint nonempty connected good cores $C_1,\dots,C_k$ and disjoint connected residual blocks $P_1,\dots,P_t$ partition $V$. Each block has an eligible core, with eligibility allowed only if an edge joins the two sets. Let $b_i=\eps|C_i|-f(C_i)$ be core surplus. The eligibility lists are supplied or constructed by the stated adjacency rule. Suppose nonnegative common block loads $q_j$ supplied or computed within the claimed running time have fixed denominator and polynomially bounded numerators and, for every core and collection $T$ of blocks eligible for it,
+\begin{equation}\label{eq:load}
+ f\left(C_i\cup\bigcup_{j\in T}P_j\right)-\eps\left|C_i\cup\bigcup_{j\in T}P_j\right|\le-b_i+\sum_{j\in T}q_j.
+\end{equation}
+Let $W_i=\max_{j\sim i}q_j$ (zero if none), $\beta_i=\max(0,b_i-2W_i)$. If every subset $X$ of positive-load blocks satisfies
+\begin{equation}\label{eq:hall}
+ \sum_{j\in X}q_j\le\sum_{i\in N(X)}\beta_i,
+\end{equation}
+where $N(X)$ is the set of eligible cores, a deterministic $(n+m)^{1+o(1)}$-time algorithm completes the partition into good connected cells $C'_i$. In addition,
+\[
+ \diam(G[C'_i])\le\diam(G[C_i])+2\max_{j\to i}(1+\diam(G[P_j])),
+\]
+with the maximum over an empty assignment interpreted as zero. The algorithm tests~\eqref{eq:hall} and can return a violating subset if it fails. The algorithm assumes~\eqref{eq:load} for supplied loads. Below we give explicit choices satisfying the inequality.
+\end{theorem}
+\begin{proof}
+There are at most $m$ eligible pairs. A sufficient explicit load is $q_j=\max(0,f(P_j)-\eps|P_j|)$, by submodularity on disjoint sets. For a singleton block $u$ a sharper load is the maximum over its eligible cores of $\max(0,\deg(u)-|N(u)\cap C_i|-\eps)$. Indeed label $u$ already crosses the core cut, and adding $u$ can introduce cut labels only at outside neighbors. Diminishing returns proves~\eqref{eq:load}. For these explicit choices, all loads, core boundary counts, and eligibility lists are computable in $O((n+m)\log(n+2))$ time. Indeed, list and deduplicate the partition labels in each closed neighborhood. If the list contains at least two labels, increment the cut count of each listed part. The raw list lengths sum to $n+2m$. Sorting and grouping adjacencies likewise gives all required neighbor counts. No repeated scan to compute every exact pair marginal is needed.
+
+Use a bipartite flow network from the source to each positive-load block with capacity $q_j$, from block to eligible core with capacity greater than total demand, and from core to sink with capacity $\beta_i$. The cut condition for saturating all source arcs is exactly~\eqref{eq:hall}. One deterministic exact flow~\cite{Flow}, scaling capacities to polynomially bounded integers, either returns a violating cut or a fractional assignment $x_{ji}$ supported on eligible pairs, with row sums one and $\sum_jq_jx_{ji}\le\beta_i$. Zero-load blocks may be assigned arbitrarily. When no positive-load block exists we are done.
+
+Let $t_+$ be the number of positive-load blocks, and choose a power of two $Q$ with $2t_+\le Q<4t_+$. In each row round the numbers $Qx_{ji}$ down and distribute the remaining units among nonintegral entries until the row sums to $Q$. This is possible because the sum of fractional remainders is the needed integer. The fractions $x'_{ji}$ have denominator $Q$, unchanged row sums, and support within the old support. The new core load $L'_i$ is at most $\beta_i+t_+W_i/Q\le\beta_i+W_i/2$. The floor and remainder operations can be performed using the integer flow and integer block demands directly, without a large common denominator.
+
+At each core, arrange positive job fractions in nonincreasing order of load, pack consecutive fractional mass into slots of mass one, with a possible partial last slot, and split a fraction if necessary. A fraction meets at most two slots. This is the sorted-slot construction of Shmoys and Tardos~\cite{ST}. The job-slot bipartite support has linear size in $n+m$, with at most $t_++k$ slots. Regard each edge's fraction times $Q$ as integer multiplicity. Every real job has degree $Q$ counting multiplicity. Pad slots to degree $Q$ by edges from one dummy job vertex. Its degree is an integer multiple of $Q$. While $Q$ is even, the support of odd-multiplicity edges has even degree at each vertex. On every Euler tour of this bipartite support, alternately add and subtract one from the multiplicities. Degrees are unchanged, multiplicities remain nonnegative, and all become even. Divide by two and halve $Q$. After $O(\log n)$ linear-size passes the real jobs have degree one and the slots degree one. Discard dummy edges, obtaining a matching that assigns every real job to a slot in an eligible core. Each scaled demand and each individual edge of the fractional flow has polynomial magnitude. The dyadic rounding therefore uses only logarithmic bit size. In the Euler steps the dummy vertex may have degree larger than $Q$, but it remains a multiple of $Q$ until the final division.
+
+A job matched to a first slot weighs at most $W_i$. Any job matched to a later slot weighs no more than the preceding slot's fractional weighted load, since the preceding slot is full and fractions were ordered by decreasing weight. Thus the total assigned load at core $i$ is at most $L'_i+W_i\le\beta_i+3W_i/2\le b_i$ whenever it gets a positive-load job. A core with $\beta_i=0$ receives no such job because its fractional support is empty. The inequality~\eqref{eq:load} certifies goodness. Each assigned block attaches by an original edge. Paths through the core prove the diameter inequality. Total time consists of sorting, one almost-linear exact flow, and polylogarithmically many linear-size rounding operations, as claimed.
+\end{proof}
+If all positive loads equal a common $q$, ordinary integral flow with unit job capacities and core capacity $\lfloor b_i/q\rfloor$ suffices with no largest-job reserve. In general, failure of~\eqref{eq:hall} proves only failure of this sufficient certificate. No method is asserted to generate the necessary cores and residual blocks on all inputs.
+
+\subsection{A local merger obstruction}
+Even if a partial partition has exactly good small-diameter cores and independent leftovers, a natural repair rule may lose the desired diameter bound.
+\begin{proposition}\label{prop:merger}
+For $\eps=1/2$ and each $k\ge2$ there exists a sparse graph with $n=12k^2+9k-5$ vertices and $m=21k^2-4$ edges, and a partial partition into exactly good diameter-two cores with independent unassigned vertices, such that the following rule, in every order, creates a cell of diameter at least $2k$. The rule selects an unassigned vertex and adds it to one adjacent core if doing so preserves goodness. Otherwise it merges the vertex with all adjacent current cores. Yet the graph has a good partition of diameter at most five.
+\end{proposition}
+\begin{proof}
+Let $P=3k$, $d_i=1+\mathbf1_{i>1}+\mathbf1_{i<k}$. For each $i\in\{1,\ldots,k\}$ create a star $C_i$ centered at $h_i$, with $P$ port leaves $Q_i$ and enough ordinary leaves to make its size $2(P+d_i)$. Create a private star $D_i$ centered at $a_i$ of size $2(P+1)$ with one designated leaf $w_i$. Join $w_i$ to all $P$ ports of $Q_i$. The unassigned vertices $u_i$, $1\le i<k$, are independent, and $u_i$ is adjacent to all ports in $Q_i\cup Q_{i+1}$. There are no other edges. The stars $C_i$ have $P$ internal and $d_i$ external boundary vertices. Each $D_i$ has one internal and $P$ external boundary vertices. Thus all cores are exactly good. Counting star, port-to-private, and connector edges gives the stated size formulas.
+
+Inductively, a current main cell is an interval $I$ of $t$ consecutive main stars plus the $t-1$ connectors between them. The private stars cannot be immediate recipients of a connector. With $e_I\in\{0,1,2\}$ the number of unassigned connectors at its ends, this interval cell has size $2tP+7t-5+2e_I$ and boundary count $tP+t+e_I$. All ports remain internal boundary through their private outside neighbors, and external labels are exactly its $t$ private vertices and $e_I$ connectors. Its surplus is $(5/2)(t-1)$. Adding an unassigned connector to one adjacent interval increases $f$ by exactly $P$, since the connector switches from external to internal boundary and the ports on its other side become external. The new surplus is at most $(5/2)(k-2)+1/2-3k<0$. Neither recipient is allowed. The rule must merge both neighboring intervals and the connector. The merged interval is again good by the same formula. This works in every order. Eventually the main stars form one cell, in which a path between $h_1$ and $h_k$ must traverse all $k-1$ connectors. Each connector is two edges from the next or from the endpoint hub on its free side. Choosing a common port between consecutive connectors gives distance exactly $2k$.
+
+For the alternate partition, first merge $H_i=C_i\cup D_i$ for each $i$. Its boundary is $P+d_i-1$ and its surplus is $P+2$. Assign $u_i$ to $H_i$ for $i<k$. Each addition increases the boundary by at most $P$, so all resulting cells are good. Paths within the two attached stars and their connector have diameter at most five. The alternate partition uses an exchange not allowed by the immediate-recipient rule.
+\end{proof}
+The obstruction is specific to the prescribed policy and the initial partial partition.
+
+\section{Discussion and open problems}
+Each cluster in Theorem~\ref{th:exist} controls both sides of its own boundary at every radius. The tree construction shows the worst-case diameter scale is optimal. For multiple-source shortest paths, the sum of the radius-one neighborhood sizes already suffices. An application exploiting the full individual guarantee would further clarify its algorithmic value.
+
+The main remaining problem is to compute, on every graph, a partition with $f(C)\le\eps|C|$ and strong diameter $O_\eps(\log(n+1))$ in $\twO_\eps(n+m)$ time. The stronger all-radii near-linear problem is distinct. The density bound in Section~\ref{sec:local}, the center-target incidence budget in Section~\ref{sec:allalgorithm}, and the certificate in Theorem~\ref{th:completion} expose concrete obstacles to these targets. None gives an unconditional or conjecture-based lower bound on the static problem. Can an algorithm exploit legality of the potential-improving trajectory to bound $\Lambda$, use a weaker approximate interface that avoids exact reporting, or combine the cut closure and surplus tests while controlling global diameter and total work? 
+
+\paragraph{Use of artificial intelligence.}
+The mathematical results presented in this paper were generated using generative artificial intelligence (ChatGPT, developed by OpenAI), including ChatGPT Pro. AI was used extensively throughout the research process, including problem formulation, generation of conjectures, development of mathematical results and proofs, design and analysis of algorithms, hardness reductions, construction of examples and counterexamples, implementation and execution of computational verification programs, literature searches, correctness and novelty audits, and preparation and revision of the manuscript. The author assumes full responsibility for the correctness and originality of the results.
+\clearpage
+\begingroup\small\raggedright
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt plus 0.5pt minus 0.5pt}
+\bibitem{AP} Baruch Awerbuch and David Peleg. Sparse partitions. In \emph{Proceedings of FOCS}, 1990.
+\bibitem{Baghirova} Narmina Baghirova, Carolina Luc\'{i}a Gonzalez, Bernard Ries, and David Schindl. Locally checkable problems parameterized by clique-width. In \emph{ISAAC}, LIPIcs 248, Article 31, 2022. \href{https://doi.org/10.4230/LIPIcs.ISAAC.2022.31}{doi:10.4230/LIPIcs.ISAAC.2022.31}.
+\bibitem{CD} Yi-Jun Chang and Nima Dolatabadi. Introvert clustering for distributed graph algorithms. \href{https://arxiv.org/abs/2609.10044}{arXiv:2609.10044}, 2026.
+\bibitem{CGKPTT} Flavio Chierichetti, Mirko Giacchini, Ravi Kumar, Alessandro Panconesi, Erasmo Tani, and Andrew Tomkins. Sketching intersection profiles: A simple proof and three applications. \href{https://eccc.weizmann.ac.il/report/2026/087/}{ECCC TR26-087}, Revision 1, 2026. Also \href{https://arxiv.org/abs/2606.13182}{arXiv:2606.13182}.
+\bibitem{DPG} Ioannis Dorkofikis and Maximilian Probst Gutenberg. Tight low-diameter decompositions and tree embeddings in partially dynamic graphs. \href{https://arxiv.org/abs/2612.26914}{arXiv:2612.26914v1}, 2026.
+\bibitem{Flow} Jan van den Brand, Li Chen, Rasmus Kyng, Yang P. Liu, Richard Peng, Maximilian Probst Gutenberg, Sushant Sachdeva, and Aaron Sidford. A deterministic almost-linear time algorithm for minimum-cost flow. In \emph{FOCS}, 2023. \href{https://arxiv.org/abs/2309.16629}{arXiv:2309.16629}.
+\bibitem{OMv} Monika Henzinger, Sebastian Krinninger, Danupon Nanongkai, and Thatchaphol Saranurak. Unifying and strengthening hardness for dynamic problems via the online matrix-vector multiplication conjecture. In \emph{STOC}, pp. 21--30, 2015. \href{https://arxiv.org/abs/1511.06773}{arXiv:1511.06773}.
+\bibitem{HKMR} Monika Henzinger, Evangelos Kosinas, Robin M\"unk, and Harald R\"acke. Efficient contractions of dynamic graphs -- with applications. In \emph{ESA}, LIPIcs 351, Article 36, 2025. \href{https://doi.org/10.4230/LIPIcs.ESA.2025.36}{doi:10.4230/LIPIcs.ESA.2025.36}.
+\bibitem{HDLT} Jacob Holm, Kristian de Lichtenberg, and Mikkel Thorup. Poly-logarithmic deterministic fully-dynamic algorithms for connectivity, minimum spanning tree, 2-edge, and biconnectivity. \emph{Journal of the ACM}, 48(4):723--760, 2001.
+\bibitem{Lawler} Eugene L. Lawler. Cutsets and partitions of hypergraphs. \emph{Networks}, 3(3):275--285, 1973.
+\bibitem{MPX} Gary L. Miller, Richard Peng, and Shen Chen Xu. Parallel graph decompositions using random shifts. In \emph{SPAA}, 2013. \href{https://arxiv.org/abs/1307.3692}{arXiv:1307.3692}.
+\bibitem{NI} Hiroshi Nagamochi and Toshihide Ibaraki. A linear-time algorithm for finding a sparse $k$-connected spanning subgraph of a $k$-connected graph. \emph{Algorithmica}, 7:583--596, 1992. \href{https://doi.org/10.1007/BF01758778}{doi:10.1007/BF01758778}.
+\bibitem{SXY} Barna Saha, Yinzhan Xu, and Christopher Ye. Almost optimal multiple source shortest paths and reachability. \href{https://arxiv.org/abs/2606.26554}{arXiv:2606.26554v1}, 2026.
+\bibitem{Seidel} Raimund Seidel. On the all-pairs-shortest-path problem in unweighted undirected graphs. \emph{Journal of Computer and System Sciences}, 51(3):400--403, 1995. \href{https://doi.org/10.1006/jcss.1995.1078}{doi:10.1006/jcss.1995.1078}.
+\bibitem{ST} David B. Shmoys and \'Eva Tardos. An approximation algorithm for the generalized assignment problem. \emph{Mathematical Programming}, 62:461--474, 1993.
+\bibitem{TU} Nathan Tung and Richard Ueltzen. On efficient graph covers and steered random walks. \href{https://arxiv.org/abs/2607.25016}{arXiv:2607.25016v1}, 2026.
+\end{thebibliography}
+\endgroup
+
+\end{document}
