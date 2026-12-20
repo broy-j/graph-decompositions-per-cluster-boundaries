@@ -1,0 +1,357 @@
+{
+  "verify_certificates": {
+    "counts": {
+      "all_radius_boundary_comparisons": 4593540,
+      "certificates": 6386,
+      "failure_sets": 292266,
+      "forest_layers": 2869,
+      "graphs": 1420,
+      "noncut_lemma_vertices": 4524,
+      "universal_preserver_bound_checks": 1401
+    },
+    "scope": "All labeled simple graphs on at most five vertices, plus 320 seeded graphs on six through nine vertices",
+    "sharpness_cases": 253,
+    "sharpness_first_cases": [
+      {
+        "certificate_boundary": 2,
+        "k": 1,
+        "n": 3,
+        "original_boundary": 3
+      },
+      {
+        "certificate_boundary": 2,
+        "k": 1,
+        "n": 4,
+        "original_boundary": 4
+      },
+      {
+        "certificate_boundary": 3,
+        "k": 2,
+        "n": 4,
+        "original_boundary": 4
+      },
+      {
+        "certificate_boundary": 2,
+        "k": 1,
+        "n": 5,
+        "original_boundary": 5
+      },
+      {
+        "certificate_boundary": 3,
+        "k": 2,
+        "n": 5,
+        "original_boundary": 5
+      },
+      {
+        "certificate_boundary": 4,
+        "k": 3,
+        "n": 5,
+        "original_boundary": 5
+      },
+      {
+        "certificate_boundary": 2,
+        "k": 1,
+        "n": 6,
+        "original_boundary": 6
+      },
+      {
+        "certificate_boundary": 3,
+        "k": 2,
+        "n": 6,
+        "original_boundary": 6
+      }
+    ],
+    "status": "all assertions passed",
+    "warning": "Finite diagnostics. See Section 7 for the certificate argument."
+  },
+  "verify_cuts": {
+    "closure": {
+      "deletion_checks": 2247,
+      "donor_checks": 1045,
+      "graphs": 48,
+      "minimizers": 378,
+      "seeds": 367
+    },
+    "donor": {
+      "bad_singleton_cut": 3,
+      "donor_cut": 6,
+      "n": 19,
+      "optimum": "39/4",
+      "remainder_cut": 4,
+      "supersets_checked": 2048,
+      "unique_optimizer": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        16
+      ]
+    },
+    "fractional_star": {
+      "checked_nonhub_sets": 127,
+      "fractional_mass": "4",
+      "lovasz_cut": "2",
+      "n": 8
+    },
+    "merger": [
+      {
+        "bad_diameter_lower_bound": 4,
+        "k": 2,
+        "m": 80,
+        "n": 61,
+        "orders_checked": 1,
+        "valid_alternative_diameter": 5
+      },
+      {
+        "bad_diameter_lower_bound": 6,
+        "k": 3,
+        "m": 185,
+        "n": 130,
+        "orders_checked": 2,
+        "valid_alternative_diameter": 5
+      },
+      {
+        "bad_diameter_lower_bound": 8,
+        "k": 4,
+        "m": 332,
+        "n": 223,
+        "orders_checked": 6,
+        "valid_alternative_diameter": 5
+      },
+      {
+        "bad_diameter_lower_bound": 12,
+        "k": 6,
+        "m": 752,
+        "n": 481,
+        "orders_checked": 7,
+        "valid_alternative_diameter": 5
+      },
+      {
+        "bad_diameter_lower_bound": 20,
+        "k": 10,
+        "m": 2096,
+        "n": 1285,
+        "orders_checked": 7,
+        "valid_alternative_diameter": 5
+      }
+    ],
+    "rounding": {
+      "instances": 40,
+      "jobs_rounded": 1070,
+      "maximum_euler_passes": 7,
+      "total_slot_edges": 2353
+    },
+    "seed": 33071,
+    "status": "all assertions passed"
+  },
+  "verify_decreases": {
+    "D1_active": 1359,
+    "D1_empty": 2899,
+    "D4_active": 1359,
+    "D4_empty": 2899,
+    "calibrations": 4096,
+    "changed_owner_vertices": 7170,
+    "product_bits": 12288,
+    "tie_owner_changes": 3996
+  },
+  "verify_forest": {
+    "figure_5": {
+      "first_protected_score": 122,
+      "grafts": 0,
+      "protected": 1,
+      "root_moved": false,
+      "size": 8193,
+      "skips": 0,
+      "step": 1,
+      "transferred": 0
+    },
+    "path_D4_0": {
+      "first_protected_score": 413,
+      "grafts": 1,
+      "protected": 1,
+      "root_moved": true,
+      "size": 8193,
+      "skips": 1170,
+      "step": 4,
+      "transferred": 7779
+    },
+    "path_D4_1": {
+      "first_protected_score": 413,
+      "grafts": 1112,
+      "protected": 1,
+      "root_moved": true,
+      "size": 8193,
+      "skips": 59,
+      "step": 4,
+      "transferred": 7779
+    },
+    "path_D4_2": {
+      "first_protected_score": 440,
+      "grafts": 4,
+      "protected": 1,
+      "root_moved": false,
+      "size": 8193,
+      "skips": 4,
+      "step": 4,
+      "transferred": 7749
+    },
+    "two_stars_4900_0": {
+      "first_protected_score": null,
+      "grafts": 1,
+      "protected": 0,
+      "root_moved": true,
+      "size": 1896,
+      "skips": 118,
+      "step": 4,
+      "transferred": 1896
+    },
+    "two_stars_4900_1": {
+      "first_protected_score": null,
+      "grafts": 119,
+      "protected": 0,
+      "root_moved": true,
+      "size": 1896,
+      "skips": 0,
+      "step": 4,
+      "transferred": 1896
+    },
+    "two_stars_4900_2": {
+      "first_protected_score": null,
+      "grafts": 119,
+      "protected": 0,
+      "root_moved": false,
+      "size": 1896,
+      "skips": 0,
+      "step": 4,
+      "transferred": 119
+    },
+    "two_stars_5335_0": {
+      "first_protected_score": null,
+      "grafts": 1,
+      "protected": 0,
+      "root_moved": true,
+      "size": 2908,
+      "skips": 181,
+      "step": 4,
+      "transferred": 2908
+    },
+    "two_stars_5335_1": {
+      "first_protected_score": null,
+      "grafts": 182,
+      "protected": 0,
+      "root_moved": true,
+      "size": 2908,
+      "skips": 0,
+      "step": 4,
+      "transferred": 2908
+    },
+    "two_stars_5335_2": {
+      "first_protected_score": null,
+      "grafts": 182,
+      "protected": 0,
+      "root_moved": false,
+      "size": 2908,
+      "skips": 0,
+      "step": 4,
+      "transferred": 182
+    },
+    "two_stars_6120_0": {
+      "first_protected_score": null,
+      "grafts": 1,
+      "protected": 0,
+      "root_moved": true,
+      "size": 6275,
+      "skips": 392,
+      "step": 4,
+      "transferred": 6275
+    },
+    "two_stars_6120_1": {
+      "first_protected_score": null,
+      "grafts": 393,
+      "protected": 0,
+      "root_moved": true,
+      "size": 6275,
+      "skips": 0,
+      "step": 4,
+      "transferred": 6275
+    },
+    "two_stars_6120_2": {
+      "first_protected_score": null,
+      "grafts": 393,
+      "protected": 0,
+      "root_moved": false,
+      "size": 6275,
+      "skips": 0,
+      "step": 4,
+      "transferred": 393
+    }
+  },
+  "verify_graph": {
+    "all_radii_instances": 12,
+    "all_radii_moves": 481,
+    "all_radii_tests": 170,
+    "batches": 165317,
+    "direct_rows": 3148,
+    "graphs_short": 33867,
+    "local_delta_4": 9314,
+    "mssp_source_rows": 202824,
+    "positive_batches": 119,
+    "rectangles": 187565,
+    "short_raises": 33908,
+    "stress_raises": 31,
+    "stress_short": 4,
+    "weighted_local_instances": 60
+  },
+  "verify_paths": {
+    "figures": {
+      "first_affordable": 122,
+      "rounded_path_costs": {
+        "122": "7999539/65536",
+        "123": "2033343/16384"
+      }
+    },
+    "paths": {
+      "cells": 136,
+      "critical_gap_tests": 36026,
+      "decimal_digits": 56,
+      "multicell_paths": 19,
+      "paths": 60,
+      "radius_tests": 55154
+    }
+  },
+  "verify_sketches": {
+    "counts": {
+      "first_yes_calibrations": 12312,
+      "gadget_graphs": 1536,
+      "gadget_queries": 110592,
+      "union_subadditivity_checks": 15224
+    },
+    "scope": "All 3-by-3 incidence matrices; alpha in {1/4,1/2,3/4}; all left queries and padding positions; seeded partition checks",
+    "status": "all assertions passed",
+    "warning": "Finite checks of formulas and structural facts, not a proof of the asymptotic information lower bound."
+  },
+  "verify_tree_omv": {
+    "omv": {
+      "all_vector_transitions": 66064,
+      "constant_score_edges": 35528,
+      "graphs": 1060,
+      "intermediate_cuts": 98824,
+      "intermediate_links": 98824,
+      "query_states": 8328
+    },
+    "scope": "Finite diagnostics, not asymptotic proof or fast implementation",
+    "status": "PASS",
+    "tree": {
+      "connected_root_subsets": 10809,
+      "instances": 126,
+      "no_original_leaf_cases": 824,
+      "path_cases": 38,
+      "root_subsets": 589788,
+      "valid_root_cells": 6712
+    }
+  }
+}
